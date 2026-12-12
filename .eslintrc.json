@@ -1,0 +1,129 @@
+{
+  "root": true,
+  "env": {
+    "browser": true,
+    "es2022": true
+  },
+  "extends": [
+    "eslint:recommended",
+    "plugin:react/recommended",
+    "plugin:react/jsx-runtime",
+    "plugin:react-hooks/recommended"
+  ],
+  "parserOptions": {
+    "ecmaVersion": "latest",
+    "sourceType": "module",
+    "ecmaFeatures": {
+      "jsx": true
+    }
+  },
+  "settings": {
+    "react": {
+      "version": "18.3"
+    }
+  },
+  "globals": {
+    "__EMBED_BUILD__": "readonly",
+    "__APP_VERSION__": "readonly"
+  },
+  "rules": {
+    "react/prop-types": "off",
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@ant-design/icons",
+            "message": "Import từng icon từ @ant-design/icons/es/icons/<IconName> để giữ tree-shaking."
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["antd/locale/*"],
+            "message": "Dùng bản ESM antd/es/locale/* thay vì antd/locale/*."
+          },
+          {
+            "group": ["@/components/business/*/*", "@components/business/*/*"],
+            "message": "Cấm deep-import vào internal của shared business component (T4). Import từ folder public API."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["src/components/**/*.{js,jsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@ant-design/icons",
+                "message": "Import từng icon từ @ant-design/icons/es/icons/<IconName> để giữ tree-shaking."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["antd/locale/*"],
+                "message": "Dùng bản ESM antd/es/locale/* thay vì antd/locale/*."
+              },
+              {
+                "group": ["@/app", "@/app/**", "@app", "@app/**", "../app/**", "../../app/**"],
+                "message": "T3: src/components/** cấm import ngược vào src/app/**."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/app/tabs/*/**/*.{js,jsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@ant-design/icons",
+                "message": "Import từng icon từ @ant-design/icons/es/icons/<IconName> để giữ tree-shaking."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["antd/locale/*"],
+                "message": "Dùng bản ESM antd/es/locale/* thay vì antd/locale/*."
+              },
+              {
+                "group": ["@/app/tabs", "@/app/tabs/**", "@app/tabs", "@app/tabs/**", "../*/**", "../index", "../index.js"],
+                "message": "T1/N8: Tab cấm import tab khác hoặc registry. Cần dùng chung thì nâng lên tầng shared."
+              },
+              {
+                "group": ["@/components/business/*/*", "@components/business/*/*"],
+                "message": "T4: Cấm deep-import vào internal của shared business component."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/**/*.test.{js,jsx}", "src/test/**/*.{js,jsx}"],
+      "env": {
+        "node": true
+      },
+      "globals": {
+        "describe": "readonly",
+        "it": "readonly",
+        "test": "readonly",
+        "expect": "readonly",
+        "vi": "readonly",
+        "beforeEach": "readonly",
+        "afterEach": "readonly",
+        "beforeAll": "readonly",
+        "afterAll": "readonly"
+      }
+    }
+  ]
+}

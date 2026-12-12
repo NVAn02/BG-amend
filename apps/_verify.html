@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Automated Embed Verify Harness — bpm-gtee-amend-v2</title>
+    <link rel="stylesheet" href="../dist-embed/bg-amend-app.css" />
+  </head>
+  <body>
+    <pre id="verify-output">Running checks...</pre>
+    <div id="verify-root"></div>
+
+    <script src="../dist-embed/bg-amend-vendor.js"></script>
+    <script src="../dist-embed/bg-amend-app.js"></script>
+    <script>
+      (async function runVerify() {
+        var results = [];
+        var root = document.getElementById('verify-root');
+
+        function record(name, passed, detail) {
+          results.push({ name: name, status: passed ? 'PASS' : 'FAIL', detail: detail || '' });
+        }
+
+        function tick() {
+          return new Promise(function (resolve) {
+            setTimeout(resolve, 60);
+          });
+        }
+
+        try {
+          // 1. Missing context in EMBED must throw
+          var threwMissing = false;
+          try {
+            window.BgAmendApp.mount(root, {});
+          } catch (e) {
+            threwMissing = true;
+          }
+          record('embed-requires-context', threwMissing);
+
+          // 2. Invalid endpoint/timeout/services must throw
+          var threwInvalid = false;
+          try {
+            window.BgAmendApp.mount(root, {
+              context: {
+                api: { timeoutMs: -1, endpoints: { op: { path: 'bad', method: 'NOPE' } } },
+                services: { getAmendDetail: 123 },
+              },
+            });
+          } catch (e) {
+            threwInvalid = true;
+          }
+          record('validate-endpoint-timeout-services', threwInvalid);
+
+          // 3. Valid mount + tab strip + GeneralInfoBar
+          window.BgAmendApp.mount(root, {
+            context: {
+              env: 'sit',
+              ui: { initialTab: 'overview' },
+              amend: { bpmId: 'VERIFY-BPM-01', cifNo: '555666' },
+              user: { userId: 'u1', fullName: 'Verifier One', roles: ['RM'] },
+            },
+          });
+          await tick();
+
+          var tabs = root.querySelectorAll('[role="tab"]');
+          var bpmEl = root.querySelector('[data-testid="general-info-bpm-id"]');
+          record('tab-strip-and-general-info', tabs.length === 5 && bpmEl && bpmEl.textContent === 'VERIFY-BPM-01');
+
+          // 4. Tab switching
+          var notesBtn = root.querySelector('[data-testid="tab-btn-notes"]');
+          if (notesBtn) notesBtn.click();
+          await tick();
+          var notesPanel = root.querySelector('[data-testid="tab-panel-notes"]');
+          record('tab-switch', Boolean(notesPanel));
+
+          // 5. updateContext
+          window.BgAmendApp.updateContext({
+            user: { userId: 'u2', fullName: 'Verifier Updated' },
+          });
+          await tick();
+          var userEl = root.querySelector('[data-testid="general-info-user"]');
+          record('update-context', Boolean(userEl && userEl.textContent.indexOf('Verifier Updated') !== -1));
+
+          // 6. Mount/unmount leak guard
+          window.BgAmendApp.unmount();
+          await tick();
+          record('unmount-cleanup', !window.BgAmendApp.isMounted() && window.BgAmendApp.getContext() === null);
+        } catch (err) {
+          record('unexpected-error', false, err && err.message ? err.message : String(err));
+        }
+
+        var allPass = results.every(function (r) {
+          return r.status === 'PASS';
+        });
+        var summary = {
+          overall: allPass ? 'PASS' : 'FAIL',
+          checks: results,
+        };
+        document.getElementById('verify-output').textContent = JSON.stringify(summary, null, 2);
+        window.__VERIFY_RESULT__ = summary;
+      })();
+    </script>
+  </body>
+</html>

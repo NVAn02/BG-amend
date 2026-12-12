@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BPM Coach Embed Fixture — bpm-gtee-amend-v2</title>
+    <link rel="stylesheet" href="../dist-embed/bg-amend-app.css" />
+    <style>
+      .host-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 16px;
+        background: #0f172a;
+        color: #f8fafc;
+        font-family: system-ui, sans-serif;
+        font-size: 13px;
+      }
+      .host-toolbar button {
+        padding: 5px 10px;
+        border-radius: 5px;
+        border: 1px solid #334155;
+        background: #1e293b;
+        color: #f8fafc;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .host-toolbar button:hover {
+        background: #334155;
+      }
+      .host-log {
+        margin-left: auto;
+        font-size: 12px;
+        color: #94a3b8;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-50">
+    <div class="host-toolbar">
+      <strong>BPM Coach Host Fixture</strong>
+      <button id="btn-mount" type="button">Mount</button>
+      <button id="btn-unmount" type="button">Unmount</button>
+      <button id="btn-push-user" type="button">Push user update</button>
+      <button id="btn-invalid" type="button">Invalid context</button>
+      <button id="btn-cycle" type="button">Cycle ×3</button>
+      <button id="btn-loading" type="button">Host: global loading 3s</button>
+      <span id="host-status" class="host-log">Ready</span>
+    </div>
+
+    <div id="embed-root"></div>
+
+    <script src="../dist-embed/bg-amend-vendor.js"></script>
+    <script src="../dist-embed/bg-amend-app.js"></script>
+    <script>
+      (function () {
+        var mountEl = document.getElementById('embed-root');
+        var statusEl = document.getElementById('host-status');
+        var updateSeq = 0;
+
+        function setStatus(msg) {
+          statusEl.textContent = msg;
+        }
+
+        function buildMockContext() {
+          return {
+            version: 1,
+            env: 'uat',
+            api: {
+              baseUrl: '/bas/api',
+              timeoutMs: 30000,
+              endpoints: {},
+            },
+            user: {
+              userId: 'bpm.rm01',
+              fullName: 'Lê Thị Hương',
+              branchCode: '002',
+              roomCode: 'KHDN-02',
+              roles: ['RM', 'APPROVER'],
+            },
+            system: {
+              appCode: 'BG_AMEND',
+              channelId: 'BPM_COACH',
+              locale: 'vi',
+            },
+            process: {
+              processInstanceId: 'PI-2026-9901',
+              taskOid: 'TASK-9901',
+              stepName: 'Kiểm tra đề nghị tu chỉnh',
+              businessId: 'BPM-BG-2026-009901',
+            },
+            ui: {
+              initialTab: 'overview',
+            },
+            amend: {
+              createdAt: '13/12/2026 10:15',
+              bpmId: 'BPM-BG-2026-009901',
+              branchCode: '002 - CN Hoàn Kiếm',
+              cifNo: '8877665544',
+              branchConsultStatus: 'APPROVED',
+              hqConsultStatus: 'IN_PROGRESS',
+              seniorHqStatus: 'PENDING',
+              requestTypes: ['EXTEND_EXPIRY', 'CHANGE_BENEFICIARY'],
+            },
+            services: {
+              getAmendDetail: function (req) {
+                setTimeout(function () {
+                  req.load({
+                    response: {
+                      status: 'SUCCESS',
+                      data: {
+                        bpmId: req.params.bpmId,
+                        guaranteeNo: 'BL-2026-888123',
+                        currency: 'VND',
+                        amount: 15000000000,
+                        source: 'HOST_BINDING_CALLBACK',
+                      },
+                    },
+                  });
+                }, 400);
+              },
+            },
+            logLevel: 'INFO',
+          };
+        }
+
+        function mountDefault() {
+          window.BgAmendApp.mount(mountEl, { context: buildMockContext() });
+          setStatus('Mounted v' + window.BgAmendApp.version);
+        }
+
+        document.getElementById('btn-mount').addEventListener('click', mountDefault);
+
+        document.getElementById('btn-unmount').addEventListener('click', function () {
+          window.BgAmendApp.unmount();
+          setStatus('Unmounted (isMounted=' + window.BgAmendApp.isMounted() + ')');
+        });
+
+        document.getElementById('btn-push-user').addEventListener('click', function () {
+          updateSeq += 1;
+          window.BgAmendApp.updateContext({
+            user: {
+              userId: 'bpm.approver0' + updateSeq,
+              fullName: 'Phạm Quốc Bảo #' + updateSeq,
+            },
+          });
+          setStatus('Pushed user update #' + updateSeq);
+        });
+
+        document.getElementById('btn-invalid').addEventListener('click', function () {
+          try {
+            window.BgAmendApp.mount(mountEl, {
+              context: { api: { baseUrl: 123 }, services: { bad: 'not-fn' } },
+            });
+          } catch (err) {
+            setStatus('Caught expected error: ' + err.message.split('\n')[0]);
+          }
+        });
+
+        document.getElementById('btn-cycle').addEventListener('click', function () {
+          for (var i = 0; i < 3; i += 1) {
+            window.BgAmendApp.mount(mountEl, { context: buildMockContext() });
+            window.BgAmendApp.unmount();
+          }
+          mountDefault();
+          setStatus('Completed mount/unmount cycle ×3');
+        });
+
+        document.getElementById('btn-loading').addEventListener('click', function () {
+          var done = window.BgAmendApp.loading.start('Host BPM đang đồng bộ dữ liệu (3s)…');
+          setStatus('Host global loading started');
+          setTimeout(function () {
+            done();
+            setStatus('Host global loading completed');
+          }, 3000);
+        });
+
+        mountDefault();
+      })();
+    </script>
+  </body>
+</html>
