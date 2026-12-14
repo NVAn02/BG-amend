@@ -6,3 +6,5 @@ dist-embed/
 *.log
 .DS_Store
 coverage/
+.jira-sync-backup/
+.jira-sync-cache.json

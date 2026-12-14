@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "repoName": "BG amend",
+  "labels": {
+    "root": "code-sync",
+    "manifest": "code-sync-manifest",
+    "module": "code-sync-module",
+    "file": "code-sync-file",
+    "commit": "code-sync-commit"
+  },
+  "issueTypes": {
+    "manifest": "Task",
+    "module": "Epic",
+    "file": "Task",
+    "commit": "Task"
+  },
+  "limits": {
+    "maxInlineChars": 22000,
+    "chunkChars": 20000,
+    "maxFileBytes": 2097152
+  },
+  "attachMode": "auto",
+  "include": [
+    "**/*"
+  ],
+  "exclude": [
+    ".git/**",
+    "node_modules/**",
+    "dist/**",
+    "dist-embed/**",
+    "coverage/**",
+    ".jira-sync-backup/**",
+    ".jira-sync-cache.json",
+    ".env.local",
+    ".env.*.local",
+    "**/*.log",
+    "package-lock.json",
+    ".DS_Store"
+  ],
+  "moduleRules": [
+    { "pattern": "^src/app/tabs/([^/]+)/", "module": "src/app/tabs/$1" },
+    { "pattern": "^src/([^/]+)/", "module": "src/$1" },
+    { "pattern": "^src/[^/]+$", "module": "src/core" },
+    { "pattern": "^apps/([^/]+)/", "module": "apps/$1" },
+    { "pattern": "^\\.agents/skills/([^/]+)/", "module": "agents/skills/$1" },
+    { "pattern": "^\\.agents/", "module": "agents/core" },
+    { "pattern": "^(scripts|docs|\\.ai)/", "module": "$1" },
+    { "pattern": "^[^/]+$", "module": "root" }
+  ]
+}
