@@ -1,195 +1,189 @@
 import { callService } from '@/services/gateway.js';
+import {
+    mockGetOwgtMast,
+    mockGetAppMast,
+    mockGetCateMainList,
+    mockGetCateMain,
+    mockUploadOverviewAttachment,
+    mockRemoveOverviewAttachment,
+    mockTriggerOverviewOcr,
+    mockAdvanceOverviewOcrStatus,
+} from '../mocks/overview.mock.js';
 
 /**
-
  * Chuẩn hóa payload dữ liệu từ envelope chuẩn của BPM Gateway.
-
  *
-
  * @param {object} envelope
-
  * @returns {any}
-
  */
-
 const unwrapGatewayData = (envelope) =>
-
     envelope?.response?.data ?? envelope?.data ?? envelope ?? null;
 
 /**
-
- * Lấy dữ liệu chi tiết bổ sung cho tab Tổng quan.
-
+ * Lấy dữ liệu Thông tin chính (`generalInfo`) và Thông tin Cán bộ Chi nhánh (`branchOfficerInfo`).
  *
-
- * @param {object} [params={}]
-
- * @returns {Promise<object | null>}
-
+ * @param {string} [bpmId]
+ * @param {string} [userAd]
+ * @returns {Promise<{ generalInfo: object, branchOfficerInfo: object }>}
  */
+export const getOwgtMast = async (bpmId, userAd) => mockGetOwgtMast(bpmId, userAd);
 
-export const getOverviewDetail = async (params = {}) => {
-
-    const res = await callService('getOverviewDetail', params);
-
-    return unwrapGatewayData(res);
-
+/**
+ * Lấy thông tin trạng thái và cờ điều khiển luồng xử lý hồ sơ (`APP_MAST`).
+ *
+ * @param {string} [bpmId]
+ * @param {string} [userAd]
+ * @returns {Promise<object>}
+ */
+export const getAppMast = async (bpmId, userAd) => {
+    void bpmId;
+    void userAd;
+    return mockGetAppMast();
 };
 
 /**
-
- * Tải tệp đính kèm lên BPM theo đúng cấu trúc `fileRequest` (`appId`, `cateId`, `userAd`, `stream`).
-
+ * Lấy danh sách danh mục tài liệu đính kèm chính cho tab Tổng quan.
  *
-
- * @param {object} fileRequest
-
- * @param {string} fileRequest.appId
-
- * @param {string} fileRequest.cateId
-
- * @param {string} fileRequest.userAd
-
- * @param {{ content: string, fileName: string, contentLength: number, mimeType: string }} fileRequest.stream
-
- * @returns {Promise<object | null>}
-
+ * @param {string} [bpmId]
+ * @param {string} [userAd]
+ * @returns {Promise<Array<object>>}
  */
-
-export const uploadOverviewAttachment = async (fileRequest) => {
-
-    const res = await callService('uploadOverviewAttachment', fileRequest);
-
-    return unwrapGatewayData(res);
-
+export const getCateMainList = async (bpmId, userAd) => {
+    void bpmId;
+    void userAd;
+    return mockGetCateMainList();
 };
 
 /**
+ * Lấy thông tin chi tiết mới nhất của một danh mục tài liệu đính kèm theo `bpmId` và `cateCd`.
+ *
+ * @param {string} [bpmId]
+ * @param {string} cateCd
+ * @returns {Promise<object | null>}
+ */
+export const getCateMain = async (bpmId, cateCd) => {
+    void bpmId;
+    return mockGetCateMain(cateCd);
+};
 
+/**
+ * Tải tệp đính kèm lên một danh mục hồ sơ trong tab Tổng quan.
+ *
+ * @param {object} params
+ * @returns {Promise<object | null>}
+ */
+export const uploadOverviewAttachment = async (params = {}) =>
+    mockUploadOverviewAttachment(params);
+
+/**
  * Xóa một tệp đính kèm khỏi danh mục hồ sơ.
-
  *
-
  * @param {object} params
-
- * @param {string} [params.bpmId]
-
- * @param {string} params.groupKey
-
- * @param {string} params.categoryKey
-
- * @param {string} [params.fileId]
-
- * @param {string} params.fileName
-
  * @returns {Promise<object | null>}
-
  */
-
-export const removeOverviewAttachment = async (params) => {
-
-    const res = await callService('removeOverviewAttachment', params);
-
-    return unwrapGatewayData(res);
-
-};
+export const removeOverviewAttachment = async (params = {}) =>
+    mockRemoveOverviewAttachment(params);
 
 /**
-
  * Tạo tự động biểu mẫu hồ sơ BPM (Dự thảo Giấy đề nghị, Thư sửa đổi bản nháp, Hồ sơ tham vấn).
-
  *
-
  * @param {object} params
-
  * @param {string} [params.bpmId]
-
  * @param {string} params.categoryKey
-
  * @returns {Promise<object | null>}
-
  */
-
 export const generateOverviewDocument = async (params) => {
-
     const res = await callService('generateOverviewDocument', params);
-
     return unwrapGatewayData(res);
-
 };
 
 /**
-
- * Gửi yêu cầu nhận dạng ký tự quang học (OCR / OCR toàn văn) cho tài liệu khách hàng.
-
+ * Gửi yêu cầu OCR GDN cho một danh mục tài liệu.
  *
-
  * @param {object} params
-
- * @param {string} [params.bpmId]
-
- * @param {string} params.categoryKey
-
- * @param {boolean} [params.fullText=false]
-
- * @returns {Promise<object | null>}
-
+ * @returns {Promise<{ success: boolean, status: string }>}
  */
+export const triggerOverviewOcrGdn = async (params = {}) => mockTriggerOverviewOcr(params);
 
-export const triggerOverviewOcr = async (params) => {
+/**
+ * Gửi yêu cầu OCR TXTV cho một danh mục tài liệu.
+ *
+ * @param {object} params
+ * @returns {Promise<{ success: boolean, status: string }>}
+ */
+export const triggerOverviewOcrTxtv = async (params = {}) => mockTriggerOverviewOcr(params);
 
-    const res = await callService('triggerOverviewOcr', params);
-
+/**
+ * Xem kết quả OCR GDN của một danh mục tài liệu.
+ *
+ * @param {object} params
+ * @param {string} [params.bpmId]
+ * @param {string} params.categoryKey
+ * @returns {Promise<object | null>}
+ */
+export const viewOverviewOcrGdn = async (params) => {
+    const res = await callService('viewOverviewOcrGdn', params);
     return unwrapGatewayData(res);
-
 };
 
 /**
+ * Xem kết quả OCR TXTV của một danh mục tài liệu.
+ *
+ * @param {object} params
+ * @param {string} [params.bpmId]
+ * @param {string} params.categoryKey
+ * @returns {Promise<object | null>}
+ */
+export const viewOverviewOcrTxtv = async (params) => {
+    const res = await callService('viewOverviewOcrTxtv', params);
+    return unwrapGatewayData(res);
+};
 
+/**
+ * Áp dụng kết quả OCR GDN vào dữ liệu hồ sơ.
+ *
+ * @param {object} params
+ * @param {string} [params.bpmId]
+ * @param {string} params.categoryKey
+ * @returns {Promise<object | null>}
+ */
+export const applyOverviewOcrGdn = async (params) => {
+    const res = await callService('applyOverviewOcrGdn', params);
+    return unwrapGatewayData(res);
+};
+
+/**
+ * Áp dụng kết quả OCR TXTV vào dữ liệu hồ sơ.
+ *
+ * @param {object} params
+ * @param {string} [params.bpmId]
+ * @param {string} params.categoryKey
+ * @returns {Promise<object | null>}
+ */
+export const applyOverviewOcrTxtv = async (params) => {
+    const res = await callService('applyOverviewOcrTxtv', params);
+    return unwrapGatewayData(res);
+};
+
+/**
  * Kiểm tra / làm mới trạng thái xử lý OCR của một danh mục tài liệu.
-
  *
-
  * @param {object} params
-
- * @param {string} [params.bpmId]
-
- * @param {string} params.categoryKey
-
- * @returns {Promise<object | null>}
-
+ * @returns {Promise<{ success: boolean, status: string | null }>}
  */
-
-export const getOverviewOcrStatus = async (params) => {
-
-    const res = await callService('getOverviewOcrStatus', params);
-
-    return unwrapGatewayData(res);
-
-};
+export const getOverviewOcrStatus = async (params = {}) =>
+    mockAdvanceOverviewOcrStatus(params);
 
 /**
-
  * Lưu nội dung Ghi chú - Tổng quan và Ý kiến ngân hàng.
-
  *
-
  * @param {object} params
-
  * @param {string} [params.bpmId]
-
  * @param {string} params.generalNote
-
  * @param {string} params.bankOpinion
-
  * @returns {Promise<object | null>}
-
  */
-
 export const saveOverviewNotes = async (params) => {
-
     const res = await callService('saveOverviewNotes', params);
-
     return unwrapGatewayData(res);
-
 };

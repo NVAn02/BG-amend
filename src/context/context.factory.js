@@ -1,31 +1,50 @@
-import { IS_EMBED_BUILD } from '@/config/env.js';
-import { createDevContext } from '@/context/dev-context.js';
-import { deepMerge, isPlainObject } from '@/utils/validators.js';
+import { createLocalContext } from './local-context.js';
+import { isEmbedEnv } from '@/config/env.js';
 
 /**
- * 1 điểm quyết định cho 2 môi trường:
- * - EMBED build: parent BUỘC phải bind context lúc mount (thiếu -> throw fail-fast).
- * - LOCAL build: tự sinh fixture từ createDevContext(), có thể merge nếu caller truyền context.
+ * Context factory — THE single decision point for "where does the BPM
+ * context come from", per build environment (only TWO exist):
  *
- * @param {unknown} [providedContext]
- * @param {{ isEmbed?: boolean }} [options]
- * @returns {Record<string, unknown>}
+ *   ┌─ EMBED build (vite.embed.config.js)
+ *   │    context MUST be bound by the parent (onLoad.js):
+ *   │      window.BgAmendApp.mount(el, { context })
+ *   │    Missing context → fail fast (a silent dev fallback in production
+ *   │    would call services with fake credentials — worse than crashing).
+ *   │
+ *   └─ LOCAL build (vite.config.js, `npm run dev`)
+ *        no parent exists → self-build a fixture context from build-time
+ *        env (src/context/dev-context.js). Same code path, same store,
+ *        same services as embed.
+ *
+ * Everything downstream (bootstrap, gateway, services) only ever sees a
+ * normalized context in the store — they never ask which mode they run in.
  */
-export const resolveBpmContext = (providedContext, options = {}) => {
-  const isEmbed = options.isEmbed !== undefined ? Boolean(options.isEmbed) : IS_EMBED_BUILD;
 
-  if (isEmbed) {
-    if (!isPlainObject(providedContext)) {
-      throw new Error(
-        'BgAmendApp.mount: EMBED build bắt buộc truyền options.context hợp lệ từ BPM Coach.'
-      );
-    }
-    return providedContext;
+/** @returns {boolean} Whether this bundle is the BPM embed (IIFE) build. */
+export const isEmbedBuild = () => isEmbedEnv();
+
+/**
+ * Resolve the raw (unvalidated) BPM context for this mount.
+ *
+ * @param {object} [options] - mountApp options.
+ * @param {object} [options.context] - Context bound by the host (embed mode).
+ * @returns {object} raw context — still needs normalizeBpmContext().
+ * @throws {TypeError} in embed builds when the host provided no context.
+ */
+export const resolveBpmContext = (options = {}) => {
+  // 1. Explicit binding — embed (and any caller that knows better).
+  if (options.context) {
+    return options.context;
   }
 
-  const devBase = createDevContext();
-  if (isPlainObject(providedContext)) {
-    return deepMerge(devBase, providedContext);
+  // 2. Embed bundle without a bound context = host integration bug.
+  if (isEmbedBuild()) {
+    throw new TypeError(
+      'mountApp(element, { context }): "context" is required in embed mode — ' +
+        'the BPM parent (onLoad.js) must bind the BPM context.'
+    );
   }
-  return devBase;
+
+  // 3. Dev standalone: self-build the fixture context.
+  return createLocalContext();
 };

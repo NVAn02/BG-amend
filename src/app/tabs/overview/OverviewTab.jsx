@@ -14,6 +14,8 @@ import { OverviewBranchOfficerInfo } from './components/overview-branch-officer-
 
 import { OverviewAttachments } from './components/overview-attachments/OverviewAttachments.jsx';
 
+import { MockAppMastPanel } from './mocks/MockAppMastPanel.jsx';
+
 /**
 
  * Khung section có thanh tiêu đề màu xanh nhạt và nút thu/mở nội dung.
@@ -117,6 +119,8 @@ export const OverviewTab = () => {
         <OverviewAttachments />
 
       </CollapsibleSection>
+
+      {import.meta.env.DEV && <MockAppMastPanel />}
 
     </div>
 

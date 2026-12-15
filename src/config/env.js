@@ -11,3 +11,6 @@ export const BUILD_MODE = IS_EMBED_BUILD ? 'EMBED' : 'LOCAL';
 
 /** @type {string} */
 export const APP_VERSION = typeof __APP_VERSION__ !== 'undefined' ? String(__APP_VERSION__) : '1.0.0';
+
+/** @returns {boolean} */
+export const isEmbedEnv = () => IS_EMBED_BUILD;

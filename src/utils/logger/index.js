@@ -78,3 +78,21 @@ export const logger = Object.freeze({
     }
   },
 });
+
+/**
+ * Tạo logger theo scope cụ thể (ví dụ `createLogger('BpmContext')`).
+ *
+ * @param {string} [scope]
+ * @returns {typeof logger}
+ */
+export const createLogger = (scope) => {
+  const tag = scope ? `[${scope}]` : '';
+  const format = (message) => (tag ? `${tag} ${message}` : message);
+
+  return Object.freeze({
+    debug: (message, ...args) => logger.debug(format(message), ...args),
+    info: (message, ...args) => logger.info(format(message), ...args),
+    warn: (message, ...args) => logger.warn(format(message), ...args),
+    error: (message, ...args) => logger.error(format(message), ...args),
+  });
+};

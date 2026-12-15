@@ -59,7 +59,7 @@ export const mountApp = (el, options = {}) => {
   }
 
   // Validate context trước khi unmount hoặc thay đổi trạng thái hiện tại
-  const rawContext = resolveBpmContext(options.context);
+  const rawContext = resolveBpmContext(options);
 
   if (activeRoot) {
     logger.debug('mountApp: tự động unmount instance cũ trước khi mount mới');
