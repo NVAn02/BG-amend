@@ -397,7 +397,7 @@ export const enrichAttachmentCategory = (category, appMast) => {
 };
 
 /**
- * Trích xuất danh sách danh mục thô từ BPM context hoặc fallback về `MOCK_CATEGORY_LIST`.
+ * Trích xuất danh sách danh mục thô từ mảng truyền vào hoặc từ BPM context (trả về `[]` nếu không có).
  *
  * @param {object | Array<object>} context
  * @returns {Array<object>}
@@ -417,16 +417,14 @@ const extractCategoryList = (context) => {
 
 /**
  * Chuẩn hóa dữ liệu tài liệu đính kèm cho 3 bảng (Hồ sơ khách hàng, Hồ sơ BPM, Hồ sơ EE)
- * và 2 ô ghi chú của tab Tổng quan dựa theo `appMast`.
+ * của tab Tổng quan dựa theo `appMast`.
  *
  * @param {object | Array<object>} context
  * @param {object | null | undefined} [appMast]
  * @returns {{
  *   customerRows: Array<object>,
  *   bpmRows: Array<object>,
- *   eeRows: Array<object>,
- *   generalNote: string,
- *   bankOpinion: string
+ *   eeRows: Array<object>
  * }}
  */
 export const resolveOverviewAttachments = (context, appMast) => {
@@ -448,18 +446,9 @@ export const resolveOverviewAttachments = (context, appMast) => {
         .filter((item) => String(item.cateType ?? '').toUpperCase() === 'EE')
         .sort(sortByCateOrder);
 
-    const generalNote = String(
-        context?.amend?.generalNote ?? context?.generalNote ?? '',
-    );
-    const bankOpinion = String(
-        context?.amend?.bankOpinion ?? context?.bankOpinion ?? '',
-    );
-
     return {
         customerRows,
         bpmRows,
         eeRows,
-        generalNote,
-        bankOpinion,
     };
 };

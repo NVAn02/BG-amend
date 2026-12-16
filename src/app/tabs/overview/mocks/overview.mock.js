@@ -1333,7 +1333,7 @@ export const mockGetCateMain = (appId, cateId, _userAd) => {
     };
 };
 
-export const mockuploadFile = ({ bpmId, categoryKey, cateCd, file } = {}) => {
+export const mockUploadFile = ({ bpmId, categoryKey, cateCd, file } = {}) => {
     const matched = findMockCategory(cateCd ?? categoryKey);
     if (!matched) return null;
 
@@ -1375,7 +1375,7 @@ export const mockuploadFile = ({ bpmId, categoryKey, cateCd, file } = {}) => {
     return { file: newFile };
 };
 
-export const mockdeleteFile = ({ fileId, userAd: _userAd }) => {
+export const mockDeleteFile = ({ fileId, userAd: _userAd }) => {
     if (fileId == null || fileId === '') throw new Error('Thiếu fileId để xóa tệp');
     const matched = MOCK_CATEGORY_LIST.find((category) =>
         category.cateFiles?.some((file) => String(file.fileId) === String(fileId)),
@@ -1390,7 +1390,7 @@ export const mockdeleteFile = ({ fileId, userAd: _userAd }) => {
     };
 };
 
-export const mockdoOcr = ({ cateId } = {}) => {
+export const mockDoOcr = ({ cateId } = {}) => {
     const matched = MOCK_CATEGORY_LIST.find((item) => String(item.cateId) === String(cateId));
     if (matched && Array.isArray(matched.cateFiles)) {
         matched.cateFiles = matched.cateFiles.map((file) => ({
@@ -1408,8 +1408,13 @@ export const mockdoOcr = ({ cateId } = {}) => {
     };
 };
 
-export const mockAdvanceOverviewOcrStatus = ({ cateCd, categoryKey } = {}) => {
-    const matched = findMockCategory(cateCd ?? categoryKey);
+export const mockAdvanceOverviewOcrStatus = ({ appId, cateId, cateCd, categoryKey } = {}) => {
+    const matched = (cateId != null
+        ? MOCK_CATEGORY_LIST.find((item) =>
+            String(item.cateId) === String(cateId) &&
+            (appId == null || String(item.appId) === String(appId)),
+        )
+        : null) ?? findMockCategory(cateCd ?? categoryKey);
     let lastStatus = null;
 
     if (matched && Array.isArray(matched.cateFiles)) {

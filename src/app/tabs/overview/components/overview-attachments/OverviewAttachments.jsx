@@ -115,13 +115,13 @@ const ActionsCell = ({ actions = [], onAction }) => {
  * @returns {JSX.Element}
  */
 const AttachmentGroupTable = ({
-                                  title,
-                                  rows = [],
-                                  groupKey,
-                                  onFileInfo,
-                                  onFileRemove,
-                                  onAction,
-                              }) => (
+    title,
+    rows = [],
+    groupKey,
+    onFileInfo,
+    onFileRemove,
+    onAction,
+}) => (
     <div className="space-y-2.5">
         <h4 className="text-sm font-semibold text-gray-800">{title}</h4>
 
@@ -142,6 +142,13 @@ const AttachmentGroupTable = ({
                 </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
+                {rows.length === 0 && (
+                    <tr>
+                        <td colSpan={4} className="px-3 py-4 text-center text-sm text-gray-400">
+                            Không có tài liệu
+                        </td>
+                    </tr>
+                )}
                 {rows.map((row) => (
                     <tr key={row.cateId} className="align-middle hover:bg-gray-50/40">
                         <td className="border-r border-gray-200 px-3 py-3 font-medium text-gray-700">
@@ -190,6 +197,7 @@ export const OverviewAttachments = () => {
         bpmRows,
         eeRows,
         owgtMast,
+        savingNotes,
         fileInputRef,
         handleFileInputChange,
         handleFileInfo,
@@ -197,6 +205,7 @@ export const OverviewAttachments = () => {
         handleAction,
         handleGeneralNoteChange,
         handleBankOpinionChange,
+        handleSaveNotes,
     } = useOverviewAttachments();
 
     return (
@@ -237,8 +246,10 @@ export const OverviewAttachments = () => {
 
             <OverviewNotes
                 owgtMast={owgtMast}
+                saving={savingNotes}
                 onNoteInfoChange={handleGeneralNoteChange}
                 onBankDemandChange={handleBankOpinionChange}
+                onSave={handleSaveNotes}
             />
         </div>
     );

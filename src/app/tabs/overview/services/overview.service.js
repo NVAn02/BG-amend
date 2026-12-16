@@ -1,13 +1,13 @@
 import { callService } from '@/services/gateway.js';
-import {
-    mockGetOwgtMast,
-    mockGetAppMast,
-    mockGetCateMainList,
-    mockGetCateMain,
-    mockuploadFile,
-    mockdeleteFile,
-    mockdoOcr,
-} from '../mocks/overview.mock.js';
+
+/**
+ * Bật dữ liệu mock cho các service của tab Tổng quan:
+ * - Chỉ kích hoạt ở môi trường DEV (`import.meta.env.DEV === true`) và khi `VITE_USE_MOCK !== 'false'`.
+ * - Ở build production (`DEV === false`), nhánh mock bị loại bỏ hoàn toàn khi đóng gói (tree-shaking).
+ */
+const USE_MOCK = import.meta.env.DEV && import.meta.env.VITE_USE_MOCK !== 'false';
+
+const loadMocks = () => import('../mocks/overview.mock.js');
 
 /**
  * Chuẩn hóa payload dữ liệu từ envelope chuẩn của BPM Gateway.
@@ -19,13 +19,25 @@ const unwrapGatewayData = (envelope) =>
     envelope?.response?.data ?? envelope?.data ?? envelope ?? null;
 
 /**
+ * Gọi service qua BPM Gateway và bóc tách dữ liệu.
+ *
+ * @param {string} operation
+ * @param {Record<string, unknown>} params
+ * @returns {Promise<any>}
+ */
+const request = async (operation, params) => unwrapGatewayData(await callService(operation, params));
+
+/**
  * Lấy Thông tin chính, Thông tin Cán bộ Chi nhánh, Ghi chú (`noteInfo`) và Ý kiến ngân hàng (`bankDemand`).
  *
  * @param {string} [bpmId]
  * @param {string} [userAd]
  * @returns {Promise<object>}
  */
-export const getOwgtMast = async (bpmId, userAd) => mockGetOwgtMast(bpmId, userAd);
+export const getOwgtMast = async (bpmId, userAd) => {
+    if (USE_MOCK) return (await loadMocks()).mockGetOwgtMast(bpmId, userAd);
+    return request('getOwgtMast', { bpmId, userAd });
+};
 
 /**
  * Lấy thông tin trạng thái và cờ điều khiển luồng xử lý hồ sơ (`APP_MAST`).
@@ -35,9 +47,8 @@ export const getOwgtMast = async (bpmId, userAd) => mockGetOwgtMast(bpmId, userA
  * @returns {Promise<object>}
  */
 export const getAppMast = async (bpmId, userAd) => {
-    void bpmId;
-    void userAd;
-    return mockGetAppMast();
+    if (USE_MOCK) return (await loadMocks()).mockGetAppMast();
+    return request('getAppMast', { bpmId, userAd });
 };
 
 /**
@@ -48,38 +59,55 @@ export const getAppMast = async (bpmId, userAd) => {
  * @returns {Promise<Array<object>>}
  */
 export const getCateMainList = async (bpmId, userAd) => {
-    void bpmId;
-    void userAd;
-    return mockGetCateMainList();
+    if (USE_MOCK) return (await loadMocks()).mockGetCateMainList();
+    return request('getCateMainList', { bpmId, userAd });
 };
 
 /**
  * Lấy chi tiết danh mục tài liệu theo appId, cateId và userAd.
+ * Khi `options.advanceMockOcr` là `true` ở chế độ mock, tự động chuyển `ocrStat` sang bước tiếp theo
+ * để giả lập thao tác bấm nút Trạng thái (refresh OCR).
+ *
  * @param {string} appId
  * @param {string | number} cateId
  * @param {string} userAd
+ * @param {{ advanceMockOcr?: boolean }} [options]
  * @returns {Promise<object | null>}
  */
-export const getCateMain = async (appId, cateId, userAd) =>
-    mockGetCateMain(appId, cateId, userAd);
+export const getCateMain = async (appId, cateId, userAd, { advanceMockOcr = false } = {}) => {
+    if (USE_MOCK) {
+        const mocks = await loadMocks();
+        if (advanceMockOcr) mocks.mockAdvanceOverviewOcrStatus({ appId, cateId });
+        return mocks.mockGetCateMain(appId, cateId, userAd);
+    }
+    return request('getCateMain', { appId, cateId, userAd });
+};
 
 /**
  * Tải tệp đính kèm lên một danh mục hồ sơ trong tab Tổng quan.
  *
  * @param {object} params
+ * @param {string} [params.bpmId]
+ * @param {string} params.groupKey
+ * @param {string} params.categoryKey
+ * @param {File} params.file
  * @returns {Promise<object | null>}
  */
-export const uploadFile = async (params = {}) =>
-    mockuploadFile(params);
+export const uploadFile = async (params = {}) => {
+    if (USE_MOCK) return (await loadMocks()).mockUploadFile(params);
+    return request('uploadFile', params);
+};
 
 /**
  * Xóa một tệp đính kèm khỏi danh mục hồ sơ.
  *
- * @param {{fileId: string | number, userAd: string}} params
+ * @param {{ fileId: string | number, userAd: string }} params
  * @returns {Promise<object | null>}
  */
-export const deleteFile = async ({ fileId, userAd }) =>
-    mockdeleteFile({ fileId, userAd });
+export const deleteFile = async ({ fileId, userAd }) => {
+    if (USE_MOCK) return (await loadMocks()).mockDeleteFile({ fileId, userAd });
+    return request('deleteFile', { fileId, userAd });
+};
 
 /**
  * Tạo tự động biểu mẫu hồ sơ BPM (Dự thảo Giấy đề nghị, Thư sửa đổi bản nháp, Hồ sơ tham vấn).
@@ -89,10 +117,7 @@ export const deleteFile = async ({ fileId, userAd }) =>
  * @param {string} params.categoryKey
  * @returns {Promise<object | null>}
  */
-export const generateDocument = async (params) => {
-    const res = await callService('generateDocument', params);
-    return unwrapGatewayData(res);
-};
+export const generateDocument = async (params) => request('generateDocument', params);
 
 /**
  * Gửi yêu cầu OCR cho một danh mục tài liệu.
@@ -103,36 +128,35 @@ export const generateDocument = async (params) => {
  * @param {string | number} params.folderId
  * @returns {Promise<{ success: boolean, status: string }>}
  */
-export const doOcr = async ({ cateId, userAd, folderId }) =>
-    mockdoOcr({ cateId, userAd, folderId });
+export const doOcr = async ({ cateId, userAd, folderId }) => {
+    if (USE_MOCK) return (await loadMocks()).mockDoOcr({ cateId, userAd, folderId });
+    return request('doOcr', { cateId, userAd, folderId });
+};
 
 /**
  * Xem kết quả OCR theo folderId và ocrId.
+ *
  * @param {{ folderId: string | number, ocrId: string | number }} params
  * @returns {Promise<object | null>}
  */
-export const viewOcrResult = async ({ folderId, ocrId }) => {
-    const res = await callService('viewOcrResult', { folderId, ocrId });
-    return unwrapGatewayData(res);
-};
+export const viewOcrResult = async ({ folderId, ocrId }) =>
+    request('viewOcrResult', { folderId, ocrId });
 
 /**
  * Áp dụng kết quả OCR của tệp vào hồ sơ.
+ *
  * @param {{ cateCd: string, fileId: string | number, folderId: string | number }} params
  * @returns {Promise<object | null>}
  */
-export const applyOcrResult = async ({ cateCd, fileId, folderId }) => {
-    const res = await callService('applyOcrResult', { cateCd, fileId, folderId });
-    return unwrapGatewayData(res);
-};
+export const applyOcrResult = async ({ cateCd, fileId, folderId }) =>
+    request('applyOcrResult', { cateCd, fileId, folderId });
 
 /**
  * Cập nhật thông tin chính, cán bộ chi nhánh và ghi chú của hồ sơ.
+ *
  * @param {string} appId
  * @param {object} updateOwgtMastReq
  * @returns {Promise<object | null>}
  */
-export const updateOwgtMast = async (appId, updateOwgtMastReq) => {
-    const res = await callService('updateOwgtMast', { appId, updateOwgtMastReq });
-    return unwrapGatewayData(res);
-};
+export const updateOwgtMast = async (appId, updateOwgtMastReq) =>
+    request('updateOwgtMast', { appId, updateOwgtMastReq });

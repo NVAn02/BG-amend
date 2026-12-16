@@ -8,6 +8,12 @@ import {
     ATTACHMENT_GROUPS,
     buildActionBusyKey,
 } from '../store/overview.store.js';
+import {
+    getAttachmentAccept,
+    validateAttachmentFile,
+} from '../utils/overview-attachment.utils.js';
+
+const UPLOAD_ACTIONS = new Set(['upload-pdf', 'upload-other']);
 
 /**
  * Gắn trạng thái `disabled` động cho từng nút trong danh sách `actions` của một dòng
@@ -20,9 +26,8 @@ import {
  */
 const decorateRowsWithBusyState = (rows, groupKey, busyActions) =>
     rows.map((row) => {
-        const rowKey = row.cateCd;
         const actions = (row.actions ?? []).map((item) => {
-            const busyKey = buildActionBusyKey(groupKey, rowKey, item.action);
+            const busyKey = buildActionBusyKey(groupKey, row.cateCd, item.action);
             return {
                 ...item,
                 disabled: Boolean(item.disabled || busyActions[busyKey]),
@@ -30,6 +35,18 @@ const decorateRowsWithBusyState = (rows, groupKey, busyActions) =>
         });
         return { ...row, actions };
     });
+
+/**
+ * Đổi tên tệp sang tên đã chuẩn hóa (không dấu) nếu khác tên gốc.
+ *
+ * @param {File} file
+ * @param {string} normalizedFileName
+ * @returns {File}
+ */
+const renameFileIfNeeded = (file, normalizedFileName) =>
+    normalizedFileName && normalizedFileName !== file.name
+        ? new File([file], normalizedFileName, { type: file.type, lastModified: file.lastModified })
+        : file;
 
 /**
  * Hook xử lý toàn bộ nghiệp vụ cho khối Tài liệu đính kèm (`OverviewAttachments`)
@@ -43,8 +60,8 @@ const decorateRowsWithBusyState = (rows, groupKey, busyActions) =>
  *   savingNotes: boolean,
  *   fileInputRef: import('react').RefObject<HTMLInputElement>,
  *   handleFileInputChange: (event: import('react').ChangeEvent<HTMLInputElement>) => Promise<void>,
- *   handleFileInfo: (file: any, row: object) => void,
- *   handleFileRemove: (file: any, row: object, groupKey: string) => Promise<void>,
+ *   handleFileInfo: (file: object, row: object) => void,
+ *   handleFileRemove: (file: object, row: object, groupKey: string) => Promise<void>,
  *   handleAction: (item: object, row: object, groupKey: string) => Promise<void>,
  *   handleGeneralNoteChange: (value: string) => void,
  *   handleBankOpinionChange: (value: string) => void,
@@ -62,6 +79,7 @@ export const useOverviewAttachments = () => {
     const rawEeRows = useOverviewStore((state) => state.eeRows);
 
     const owgtMast = useOverviewStore((state) => state.owgtMast);
+    const appMast = useOverviewStore((state) => state.appMast);
     const savingNotes = useOverviewStore((state) => state.savingNotes);
     const busyActions = useOverviewStore((state) => state.busyActions);
 
@@ -81,26 +99,12 @@ export const useOverviewAttachments = () => {
     const fileInputRef = useRef(null);
     const pendingUploadRef = useRef(null);
 
-    const customerRows = decorateRowsWithBusyState(
-        rawCustomerRows,
-        ATTACHMENT_GROUPS.CUSTOMER,
-        busyActions,
-    );
-
-    const bpmRows = decorateRowsWithBusyState(
-        rawBpmRows,
-        ATTACHMENT_GROUPS.BPM,
-        busyActions,
-    );
-
-    const eeRows = decorateRowsWithBusyState(
-        rawEeRows,
-        ATTACHMENT_GROUPS.EE,
-        busyActions,
-    );
+    const customerRows = decorateRowsWithBusyState(rawCustomerRows, ATTACHMENT_GROUPS.CUSTOMER, busyActions);
+    const bpmRows = decorateRowsWithBusyState(rawBpmRows, ATTACHMENT_GROUPS.BPM, busyActions);
+    const eeRows = decorateRowsWithBusyState(rawEeRows, ATTACHMENT_GROUPS.EE, busyActions);
 
     const handleFileInfo = useCallback((file) => {
-        const fileName = typeof file === 'string' ? file : file?.name;
+        const fileName = file?.fileName ?? file?.name;
         if (!fileName) return;
 
         toast.info(`Đang mở tài liệu: ${fileName}`);
@@ -108,11 +112,10 @@ export const useOverviewAttachments = () => {
 
     const handleFileRemove = useCallback(
         async (file, row, groupKey) => {
-            const rowKey = row.cateCd ?? row.key ?? row.category;
-            const fileName = typeof file === 'string' ? file : (file?.fileName ?? file?.name);
+            const fileName = file?.fileName ?? '';
 
             try {
-                await removeFile({ fileId: file?.fileId ?? file?.id, userAd, groupKey, cateCd: rowKey });
+                await removeFile({ fileId: file?.fileId, userAd, groupKey, cateCd: row.cateCd });
                 toast.success(`Đã xóa tệp ${fileName}`);
             } catch (err) {
                 toast.error(err?.message || `Không thể xóa tệp ${fileName}`);
@@ -131,17 +134,25 @@ export const useOverviewAttachments = () => {
 
             if (!selectedFile || !target) return;
 
+            const validation = validateAttachmentFile(selectedFile, target.action);
+            if (!validation.valid) {
+                toast.error(validation.message);
+                return;
+            }
+
+            const file = renameFileIfNeeded(selectedFile, validation.normalizedFileName);
+
             try {
                 await uploadFile({
                     bpmId,
                     groupKey: target.groupKey,
                     rowKey: target.rowKey,
                     action: target.action,
-                    file: selectedFile,
+                    file,
                 });
-                toast.success(`Đã tải lên tệp ${selectedFile.name}`);
+                toast.success(`Đã tải lên tệp ${file.name}`);
             } catch (err) {
-                toast.error(err?.message || `Tải lên tệp ${selectedFile.name} thất bại`);
+                toast.error(err?.message || `Tải lên tệp ${file.name} thất bại`);
             }
         },
         [bpmId, uploadFile],
@@ -151,32 +162,20 @@ export const useOverviewAttachments = () => {
         async (item, row, groupKey) => {
             const cateCd = row.cateCd;
 
-            if (
-                item.action === 'upload' ||
-                item.action === 'upload-pdf' ||
-                item.action === 'upload-other'
-            ) {
-                pendingUploadRef.current = {
-                    groupKey,
-                    rowKey: cateCd,
-                    action: item.action,
-                };
+            if (UPLOAD_ACTIONS.has(item.action)) {
+                pendingUploadRef.current = { groupKey, rowKey: cateCd, action: item.action };
 
                 if (fileInputRef.current) {
-                    fileInputRef.current.accept =
-                        item.action === 'upload-pdf'
-                            ? '.pdf,application/pdf'
-                            : '.pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg';
+                    fileInputRef.current.accept = getAttachmentAccept(item.action);
                     fileInputRef.current.click();
                 }
-
                 return;
             }
 
             if (item.action === 'generate') {
                 try {
                     await generateDocument({ bpmId, groupKey, rowKey: cateCd });
-                    toast.success(`Đã tạo hồ sơ: ${row.category}`);
+                    toast.success(`Đã tạo hồ sơ: ${row.cateName}`);
                 } catch (err) {
                     toast.error(err?.message || 'Tạo hồ sơ thất bại');
                 }
@@ -228,30 +227,26 @@ export const useOverviewAttachments = () => {
                 } catch (err) {
                     toast.error(err?.message || 'Không thể kiểm tra trạng thái OCR');
                 }
-                return;
             }
         },
-        [
-            bpmId,
-            generateDocument,
-            runOcr,
-            userAd,
-            viewOcr,
-            applyOcr,
-            refreshOcrStatus,
-        ],
+        [bpmId, generateDocument, runOcr, userAd, viewOcr, applyOcr, refreshOcrStatus],
     );
 
     const handleSaveNotes = useCallback(async () => {
         try {
-            const targetAppId = appId ?? rawCustomerRows[0]?.appId ?? rawBpmRows[0]?.appId ?? rawEeRows[0]?.appId;
+            const targetAppId = owgtMast.appId
+                ?? appMast.appId
+                ?? appId
+                ?? rawCustomerRows[0]?.appId
+                ?? rawBpmRows[0]?.appId
+                ?? rawEeRows[0]?.appId;
             if (!targetAppId) throw new Error('Thiếu appId để lưu ghi chú');
             await persistNotes(targetAppId);
             toast.success('Đã lưu ghi chú tổng quan');
         } catch (err) {
             toast.error(err?.message || 'Lưu ghi chú thất bại');
         }
-    }, [appId, rawCustomerRows, rawBpmRows, rawEeRows, persistNotes]);
+    }, [owgtMast.appId, appMast.appId, appId, rawCustomerRows, rawBpmRows, rawEeRows, persistNotes]);
 
     return {
         customerRows,

@@ -180,6 +180,25 @@ describe('overview-attachments.resolve', () => {
         expect(resolveCategoryActions(makeCategory('BGF25', 'BPM'), internalWithFlag).map((a) => a.action)).toEqual(['generate']);
     });
 
+    it.each([
+        { label: '06A', appMast: { appStat: '06A', chanId: 'A497_BPM', step: 'MAKER' } },
+        { label: '08 BPM', appMast: { appStat: '08', chanId: 'A497_BPM', step: 'MAKER' } },
+        { label: '09 BPM', appMast: { appStat: '09', chanId: 'A497_BPM', step: 'MAKER' } },
+        { label: '11 BPM EDIT', appMast: { appStat: '11', chanId: 'A497_BPM', step: 'MAKER', editFlg: 'EDIT' } },
+    ])('$label / MAKER: BGF37 và BGF38 ẩn nút Tải lên khi đã có file', ({ appMast }) => {
+        const nullFile = { ...bpmFile, ocrStat: null };
+
+        expect(resolveCategoryActions(makeCategory('BGF37', 'CUST', []), appMast).map((a) => a.action))
+            .toEqual(['upload-pdf']);
+        expect(resolveCategoryActions(makeCategory('BGF37', 'CUST', [nullFile]), appMast).map((a) => a.action))
+            .toEqual(['ocr-gdn']);
+
+        expect(resolveCategoryActions(makeCategory('BGF38', 'CUST', []), appMast).map((a) => a.action))
+            .toEqual(['upload-pdf']);
+        expect(resolveCategoryActions(makeCategory('BGF38', 'CUST', [nullFile]), appMast).map((a) => a.action))
+            .toEqual(['ocr-txtv']);
+    });
+
     it('10.1 / CHECKER1: BGF25 và BGF26 phụ thuộc isCheckAML', () => {
         const noAml = { appStat: '10.1', step: 'CHECKER1', isCheckAML: false };
         const withAml = { appStat: '10.1', step: 'CHECKER1', isCheckAML: true };

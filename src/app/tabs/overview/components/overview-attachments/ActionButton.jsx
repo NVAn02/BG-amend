@@ -38,7 +38,7 @@ const getActionIcon = (action) => {
  * (Tải lên, Tạo hồ sơ, OCR, xem OCR, áp dụng OCR, làm mới...).
  *
  * @param {object} props
- * @param {'upload' | 'upload-pdf' | 'upload-other' | 'generate' | 'ocr-gdn' | 'view-ocr-gdn' | 'apply-ocr-gdn' | 'ocr-txtv' | 'view-ocr-txtv' | 'apply-ocr-txtv' | 'refresh'} props.action
+ * @param {'upload-pdf' | 'upload-other' | 'generate' | 'ocr-gdn' | 'view-ocr-gdn' | 'apply-ocr-gdn' | 'ocr-txtv' | 'view-ocr-txtv' | 'apply-ocr-txtv' | 'refresh'} props.action
  * @param {string} props.label
  * @param {() => void} [props.onClick]
  * @param {string} [props.className]
@@ -47,13 +47,13 @@ const getActionIcon = (action) => {
  * @returns {JSX.Element}
  */
 export const ActionButton = ({
-                                 action,
-                                 label,
-                                 onClick,
-                                 className = '',
-                                 disabled = false,
-                                 loading = false,
-                             }) => (
+    action,
+    label,
+    onClick,
+    className = '',
+    disabled = false,
+    loading = false,
+}) => (
     <Button
         type="default"
         icon={getActionIcon(action)}

@@ -167,8 +167,8 @@ export const ATTACHMENT_RULE_GROUPS = Object.freeze([
                 (ctx.chanId === CHANNEL.BPM &&
                     (ctx.appStat === '08' || ctx.appStat === '09' || (ctx.appStat === '11' && ctx.editFlag === 'EDIT')))),
         categories: {
-            BGF37: { actions: [ACTION_TOKEN.OCR_GDN, ACTION_TOKEN.UPLOAD], delete: DELETE_MODE.ALL },
-            BGF38: { actions: [ACTION_TOKEN.OCR_TXTV, ACTION_TOKEN.UPLOAD], delete: DELETE_MODE.ALL },
+            BGF37: { actions: [ACTION_TOKEN.OCR_GDN, ACTION_TOKEN.UPLOAD], hideUploadWhenHasFile: true, delete: DELETE_MODE.ALL },
+            BGF38: { actions: [ACTION_TOKEN.OCR_TXTV, ACTION_TOKEN.UPLOAD], hideUploadWhenHasFile: true, delete: DELETE_MODE.ALL },
             ...forCodes([...CUST_COMMON, 'BGF36'], UPLOAD_ALL),
             ...MAKER_06_BPM_EE,
         },
