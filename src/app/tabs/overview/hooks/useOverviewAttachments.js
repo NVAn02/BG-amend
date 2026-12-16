@@ -20,7 +20,7 @@ import {
  */
 const decorateRowsWithBusyState = (rows, groupKey, busyActions) =>
     rows.map((row) => {
-        const rowKey = row.key ?? row.category;
+        const rowKey = row.cateCd;
         const actions = (row.actions ?? []).map((item) => {
             const busyKey = buildActionBusyKey(groupKey, rowKey, item.action);
             return {
@@ -39,8 +39,7 @@ const decorateRowsWithBusyState = (rows, groupKey, busyActions) =>
  *   customerRows: Array<object>,
  *   bpmRows: Array<object>,
  *   eeRows: Array<object>,
- *   generalNote: string,
- *   bankOpinion: string,
+ *   owgtMast: object,
  *   savingNotes: boolean,
  *   fileInputRef: import('react').RefObject<HTMLInputElement>,
  *   handleFileInputChange: (event: import('react').ChangeEvent<HTMLInputElement>) => Promise<void>,
@@ -55,14 +54,14 @@ const decorateRowsWithBusyState = (rows, groupKey, busyActions) =>
 export const useOverviewAttachments = () => {
     const context = useBpmContext();
     const bpmId = context?.amend?.bpmId ?? context?.process?.businessId ?? '';
-    const userId = context?.user?.userId ?? '';
+    const appId = context?.amend?.appId;
+    const userAd = context?.bpm?.system?.user_id ?? context?.user?.userId ?? '';
 
     const rawCustomerRows = useOverviewStore((state) => state.customerRows);
     const rawBpmRows = useOverviewStore((state) => state.bpmRows);
     const rawEeRows = useOverviewStore((state) => state.eeRows);
 
-    const generalNote = useOverviewStore((state) => state.generalNote);
-    const bankOpinion = useOverviewStore((state) => state.bankOpinion);
+    const owgtMast = useOverviewStore((state) => state.owgtMast);
     const savingNotes = useOverviewStore((state) => state.savingNotes);
     const busyActions = useOverviewStore((state) => state.busyActions);
 
@@ -70,13 +69,9 @@ export const useOverviewAttachments = () => {
     const removeFile = useOverviewStore((state) => state.removeFile);
     const generateDocument = useOverviewStore((state) => state.generateDocument);
 
-    const runOcrGdn = useOverviewStore((state) => state.runOcrGdn);
-    const viewOcrGdn = useOverviewStore((state) => state.viewOcrGdn);
-    const applyOcrGdn = useOverviewStore((state) => state.applyOcrGdn);
-
-    const runOcrTxtv = useOverviewStore((state) => state.runOcrTxtv);
-    const viewOcrTxtv = useOverviewStore((state) => state.viewOcrTxtv);
-    const applyOcrTxtv = useOverviewStore((state) => state.applyOcrTxtv);
+    const runOcr = useOverviewStore((state) => state.runOcr);
+    const viewOcr = useOverviewStore((state) => state.viewOcr);
+    const applyOcr = useOverviewStore((state) => state.applyOcr);
 
     const refreshOcrStatus = useOverviewStore((state) => state.refreshOcrStatus);
     const setGeneralNote = useOverviewStore((state) => state.setGeneralNote);
@@ -117,13 +112,13 @@ export const useOverviewAttachments = () => {
             const fileName = typeof file === 'string' ? file : (file?.fileName ?? file?.name);
 
             try {
-                await removeFile({ bpmId, groupKey, rowKey, cateCd: rowKey, file });
+                await removeFile({ fileId: file?.fileId ?? file?.id, userAd, groupKey, cateCd: rowKey });
                 toast.success(`Đã xóa tệp ${fileName}`);
             } catch (err) {
                 toast.error(err?.message || `Không thể xóa tệp ${fileName}`);
             }
         },
-        [bpmId, removeFile],
+        [userAd, removeFile],
     );
 
     const handleFileInputChange = useCallback(
@@ -188,73 +183,47 @@ export const useOverviewAttachments = () => {
                 return;
             }
 
-            if (item.action === 'ocr-gdn') {
+            if (item.action === 'ocr-gdn' || item.action === 'ocr-txtv') {
+                const ocrType = item.action === 'ocr-txtv' ? 'TXTV' : 'GDN';
                 try {
-                    console.log("onclick ocr gdn", row);
-                    console.log("onclick ocr gdn", cateCd);
-                    console.log("onclick ocr gdn", groupKey);
-                    await runOcrGdn({ bpmId, userAd: userId, cateCd, rowKey: cateCd, groupKey });
-                    toast.success('Đã gửi yêu cầu OCR GDN');
+                    await runOcr({ cateId: row.cateId, userAd, folderId: row.folderId ?? row.ocrFolderId });
+                    toast.success(`Đã gửi yêu cầu OCR ${ocrType}`);
                 } catch (err) {
-                    toast.error(err?.message || 'Gửi yêu cầu OCR GDN thất bại');
+                    toast.error(err?.message || `Gửi yêu cầu OCR ${ocrType} thất bại`);
                 }
                 return;
             }
 
-            if (item.action === 'ocr-txtv') {
+            if (['view-ocr-gdn', 'view-ocr-txtv', 'apply-ocr-gdn', 'apply-ocr-txtv'].includes(item.action)) {
+                const isView = item.action.startsWith('view-');
                 try {
-                    console.log("onclick ocr txtv", row);
-                    await runOcrTxtv({ bpmId, userAd: userId, cateCd, groupKey });
-                    toast.success('Đã gửi yêu cầu OCR TXTV');
+                    const files = row.cateFiles ?? [];
+                    if (files.length !== 1) {
+                        throw new Error('Cần xác định một tệp để xem hoặc áp dụng OCR');
+                    }
+                    const file = files[0];
+                    const folderId = file.folderId ?? row.folderId ?? row.ocrFolderId;
+                    if (folderId == null || folderId === '') throw new Error('Thiếu folderId của kết quả OCR');
+                    if (isView) {
+                        const results = file.cateOcrRes ?? [];
+                        const ocrId = file.ocrId ?? (results.length === 1 ? results[0].ocrId : null);
+                        if (ocrId == null || ocrId === '') throw new Error('Thiếu ocrId của kết quả OCR');
+                        await viewOcr({ folderId, ocrId });
+                        toast.success('Đã mở kết quả OCR');
+                    } else {
+                        if (file.fileId == null) throw new Error('Thiếu fileId để áp dụng OCR');
+                        await applyOcr({ cateCd, fileId: file.fileId, folderId });
+                        toast.success('Đã áp dụng kết quả OCR');
+                    }
                 } catch (err) {
-                    toast.error(err?.message || 'Gửi yêu cầu OCR TXTV thất bại');
-                }
-                return;
-            }
-
-            if (item.action === 'view-ocr-gdn') {
-                try {
-                    await viewOcrGdn({ bpmId, groupKey, rowKey: cateCd });
-                    toast.success('Đã mở kết quả OCR GDN');
-                } catch (err) {
-                    toast.error(err?.message || 'Không thể xem kết quả OCR GDN');
-                }
-                return;
-            }
-
-            if (item.action === 'view-ocr-txtv') {
-                try {
-                    await viewOcrTxtv({ bpmId, groupKey, rowKey: cateCd });
-                    toast.success('Đã mở kết quả OCR TXTV');
-                } catch (err) {
-                    toast.error(err?.message || 'Không thể xem kết quả OCR TXTV');
-                }
-                return;
-            }
-
-            if (item.action === 'apply-ocr-gdn') {
-                try {
-                    await applyOcrGdn({ bpmId, groupKey, rowKey: cateCd });
-                    toast.success('Đã áp dụng kết quả OCR GDN');
-                } catch (err) {
-                    toast.error(err?.message || 'Áp dụng kết quả OCR GDN thất bại');
-                }
-                return;
-            }
-
-            if (item.action === 'apply-ocr-txtv') {
-                try {
-                    await applyOcrTxtv({ bpmId, groupKey, rowKey: cateCd });
-                    toast.success('Đã áp dụng kết quả OCR TXTV');
-                } catch (err) {
-                    toast.error(err?.message || 'Áp dụng kết quả OCR TXTV thất bại');
+                    toast.error(err?.message || 'Thao tác OCR thất bại');
                 }
                 return;
             }
 
             if (item.action === 'refresh') {
                 try {
-                    await refreshOcrStatus({ bpmId, groupKey, rowKey: cateCd, cateCd });
+                    await refreshOcrStatus({ appId: row.appId, cateId: row.cateId, userAd, groupKey, cateCd });
                     toast.success('Đã cập nhật trạng thái OCR');
                 } catch (err) {
                     toast.error(err?.message || 'Không thể kiểm tra trạng thái OCR');
@@ -265,31 +234,30 @@ export const useOverviewAttachments = () => {
         [
             bpmId,
             generateDocument,
-            runOcrGdn,
-            runOcrTxtv,
-            viewOcrGdn,
-            viewOcrTxtv,
-            applyOcrGdn,
-            applyOcrTxtv,
+            runOcr,
+            userAd,
+            viewOcr,
+            applyOcr,
             refreshOcrStatus,
         ],
     );
 
     const handleSaveNotes = useCallback(async () => {
         try {
-            await persistNotes(bpmId);
+            const targetAppId = appId ?? rawCustomerRows[0]?.appId ?? rawBpmRows[0]?.appId ?? rawEeRows[0]?.appId;
+            if (!targetAppId) throw new Error('Thiếu appId để lưu ghi chú');
+            await persistNotes(targetAppId);
             toast.success('Đã lưu ghi chú tổng quan');
         } catch (err) {
             toast.error(err?.message || 'Lưu ghi chú thất bại');
         }
-    }, [bpmId, persistNotes]);
+    }, [appId, rawCustomerRows, rawBpmRows, rawEeRows, persistNotes]);
 
     return {
         customerRows,
         bpmRows,
         eeRows,
-        generalNote,
-        bankOpinion,
+        owgtMast,
         savingNotes,
         fileInputRef,
         handleFileInputChange,

@@ -8,7 +8,8 @@ export const BRANCH_OFFICER_FIELDS = Object.freeze([
 
     {
 
-        key: 'rmCode',
+        key: 'rmId',
+        objectValue: true,
 
         label: 'Mã cán bộ quan hệ khách hàng',
 
@@ -22,7 +23,7 @@ export const BRANCH_OFFICER_FIELDS = Object.freeze([
 
     {
 
-        key: 'rmName',
+        key: 'rmNm',
 
         label: 'Tên cán bộ quan hệ khách hàng',
 
@@ -36,7 +37,7 @@ export const BRANCH_OFFICER_FIELDS = Object.freeze([
 
     {
 
-        key: 'rmDeptName',
+        key: 'rmDpmNm',
 
         label: 'Tên phòng ban',
 
@@ -52,7 +53,8 @@ export const BRANCH_OFFICER_FIELDS = Object.freeze([
 
     {
 
-        key: 'tfOfficerCode',
+        key: 'tfId',
+        objectValue: true,
 
         label: 'Mã cán bộ tài trợ thương mại',
 
@@ -66,7 +68,7 @@ export const BRANCH_OFFICER_FIELDS = Object.freeze([
 
     {
 
-        key: 'tfOfficerName',
+        key: 'tfNm',
 
         label: 'Tên cán bộ tài trợ thương mại',
 
@@ -80,7 +82,7 @@ export const BRANCH_OFFICER_FIELDS = Object.freeze([
 
     {
 
-        key: 'tfDeptName',
+        key: 'tfDpmNm',
 
         label: 'Tên phòng ban',
 
@@ -94,7 +96,7 @@ export const BRANCH_OFFICER_FIELDS = Object.freeze([
 
     {
 
-        key: 'tfPhone',
+        key: 'tfPhno',
 
         label: 'Số điện thoại',
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MockSaveOwgtMastButton } from './MockSaveOwgtMastButton.jsx';
 import { MOCK_APP_VALUE } from './overview.mock.js';
 import { useOverviewStore } from '../store/overview.store.js';
 import { getBpmContext } from '@/context/bpm-context.store.js';
@@ -22,7 +23,7 @@ const CHAN_ID_OPTIONS = [
 ];
 
 const STEP_OPTIONS = ['MAKER', 'VIEW', 'CONSULT', 'CHECKER1', 'CHECKER2', 'SIGN'];
-const EDIT_FLAG_OPTIONS = ['EDIT', 'ADD', 'END'];
+const EDIT_FLAG_OPTIONS = ['', 'EDIT', 'ADD', 'END'];
 const TF_ROUTE_OPTIONS = [
     { value: 'HO', label: 'HO (Hội sở)' },
     { value: 'BR', label: 'BR (Chi nhánh)' },
@@ -34,7 +35,7 @@ const AMD_TYPE_OPTIONS = [
     { value: '', label: 'null' },
 ];
 const AMD_FLAG_OTHR_OPTIONS = ['COMM', 'SUBIND', 'CREDORI'];
-const SIGN_TYPE_OPTIONS = ['MANUAL', 'ESIGN'];
+const SIGN_TYPE_OPTIONS = ['', 'MANUAL', 'ESIGN'];
 const USER_ROLE_OPTIONS = [
     'LC_BR_TF_MK',
     'LC_HO_TF_MK',
@@ -60,7 +61,7 @@ export const MockAppMastPanel = () => {
     const applyMockValues = async (nextValues) => {
         Object.assign(MOCK_APP_VALUE, {
             ...nextValues,
-            tfRouteFlg: nextValues.tfRouteFlg || null,
+            tfRouteFlag: nextValues.tfRouteFlag || null,
             amdType: nextValues.amdType || null,
             amdFlagOthr: [...(nextValues.amdFlagOthr ?? [])],
         });
@@ -174,10 +175,10 @@ export const MockAppMastPanel = () => {
                     </label>
 
                     <label className="block">
-                        <span className="mb-1 block font-medium">editFlag (Stat 11)</span>
+                        <span className="mb-1 block font-medium">editFlg (Stat 11)</span>
                         <select
-                            value={form.editFlag}
-                            onChange={(e) => handleFieldChange('editFlag', e.target.value)}
+                            value={form.editFlg ?? ''}
+                            onChange={(e) => handleFieldChange('editFlg', e.target.value)}
                             className="w-full rounded border border-slate-300 px-2 py-1"
                         >
                             {EDIT_FLAG_OPTIONS.map((flag) => (
@@ -189,10 +190,10 @@ export const MockAppMastPanel = () => {
                     </label>
 
                     <label className="block">
-                        <span className="mb-1 block font-medium">tfRouteFlg</span>
+                        <span className="mb-1 block font-medium">tfRouteFlag</span>
                         <select
-                            value={form.tfRouteFlg ?? ''}
-                            onChange={(e) => handleFieldChange('tfRouteFlg', e.target.value || null)}
+                            value={form.tfRouteFlag ?? ''}
+                            onChange={(e) => handleFieldChange('tfRouteFlag', e.target.value || null)}
                             className="w-full rounded border border-slate-300 px-2 py-1"
                         >
                             {TF_ROUTE_OPTIONS.map((opt) => (
@@ -219,10 +220,10 @@ export const MockAppMastPanel = () => {
                     </label>
 
                     <label className="block">
-                        <span className="mb-1 block font-medium">signTypeFlg (Stat 15)</span>
+                        <span className="mb-1 block font-medium">signTypeFlag (Stat 15)</span>
                         <select
-                            value={form.signTypeFlg}
-                            onChange={(e) => handleFieldChange('signTypeFlg', e.target.value)}
+                            value={form.signTypeFlag ?? ''}
+                            onChange={(e) => handleFieldChange('signTypeFlag', e.target.value)}
                             className="w-full rounded border border-slate-300 px-2 py-1"
                         >
                             {SIGN_TYPE_OPTIONS.map((opt) => (
@@ -278,10 +279,10 @@ export const MockAppMastPanel = () => {
                     <label className="inline-flex items-center gap-1.5">
                         <input
                             type="checkbox"
-                            checked={Boolean(form.isCheckAML)}
-                            onChange={(e) => handleFieldChange('isCheckAML', e.target.checked)}
+                            checked={Boolean(form.amlCheckReq)}
+                            onChange={(e) => handleFieldChange('amlCheckReq', e.target.checked)}
                         />
-                        <span>isCheckAML</span>
+                        <span>amlCheckReq</span>
                     </label>
 
                     <label className="inline-flex items-center gap-1.5">
@@ -294,7 +295,8 @@ export const MockAppMastPanel = () => {
                     </label>
                 </div>
 
-                <div className="flex justify-end border-t border-slate-200 pt-2.5">
+                <div className="flex justify-end gap-2 border-t border-slate-200 pt-2.5">
+                    <MockSaveOwgtMastButton />
                     <button
                         type="button"
                         onClick={handleReset}

@@ -18,9 +18,7 @@ import { useOverviewStore } from '../store/overview.store.js';
 
  * @returns {{
 
- *   generalInfo: object,
-
- *   branchOfficerInfo: object,
+ *   owgtMast: object,
 
  *   appMast: object,
 
@@ -38,9 +36,7 @@ export const useOverviewData = ({ fetchOnMount = true } = {}) => {
 
     const context = useBpmContext();
 
-    const generalInfo = useOverviewStore((state) => state.generalInfo);
-
-    const branchOfficerInfo = useOverviewStore((state) => state.branchOfficerInfo);
+    const owgtMast = useOverviewStore((state) => state.owgtMast);
 
     const appMast = useOverviewStore((state) => state.appMast);
 
@@ -78,9 +74,7 @@ export const useOverviewData = ({ fetchOnMount = true } = {}) => {
 
     return {
 
-        generalInfo,
-
-        branchOfficerInfo,
+        owgtMast,
 
         appMast,
 

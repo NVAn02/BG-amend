@@ -1,10 +1,5 @@
 import {create} from 'zustand';
-
-import {resolveGeneralInfo} from '../components/overview-general-info/overview-general-info.resolve.js';
-
-import {
-    resolveBranchOfficerInfo
-} from '../components/overview-branch-officer-info/overview-branch-officer-info.resolve.js';
+import {bpmContextStore} from '@/context/bpm-context.store.js';
 
 import {
     enrichAttachmentCategory,
@@ -16,17 +11,13 @@ import {
     getAppMast,
     getCateMainList,
     getCateMain,
-    uploadOverviewAttachment,
-    removeOverviewAttachment,
-    generateOverviewDocument,
-    triggerOverviewOcrGdn,
-    triggerOverviewOcrTxtv,
-    viewOverviewOcrGdn,
-    viewOverviewOcrTxtv,
-    applyOverviewOcrGdn,
-    applyOverviewOcrTxtv,
-    getOverviewOcrStatus,
-    saveOverviewNotes,
+    uploadFile,
+    deleteFile,
+    generateDocument,
+    viewOcrResult,
+    doOcr,
+    applyOcrResult,
+    updateOwgtMast,
 } from '../services/overview.service.js';
 
 /**
@@ -47,9 +38,7 @@ export const ATTACHMENT_GROUPS = Object.freeze({
 
 const INITIAL_STATE = Object.freeze({
 
-    generalInfo: {},
-
-    branchOfficerInfo: {},
+    owgtMast: {},
 
     appMast: {},
 
@@ -59,13 +48,11 @@ const INITIAL_STATE = Object.freeze({
 
     eeRows: [],
 
-    generalNote: '',
-
-    bankOpinion: '',
-
     loading: false,
 
     savingNotes: false,
+
+    savingOwgtMast: false,
 
     busyActions: {},
 
@@ -111,15 +98,6 @@ const clearBusyAction = (set, busyKey) => {
         delete nextBusy[busyKey];
         return {busyActions: nextBusy};
     });
-};
-
-const updateRowStatus = (set, groupKey, cateCd, status) => {
-    set((state) => ({
-        [groupKey]: updateAttachmentRow(state[groupKey] ?? [], cateCd, (row) => ({
-            ...row,
-            status,
-        })),
-    }));
 };
 
 /**
@@ -174,17 +152,14 @@ export const useOverviewStore = create((set, get) => ({
 
         if (!context) return;
 
-        const generalInfo = resolveGeneralInfo(context);
-
-        const branchOfficerInfo = resolveBranchOfficerInfo(context);
-
         const attachments = resolveOverviewAttachments(context, get().appMast);
 
         set((state) => ({
 
-            generalInfo: {...generalInfo, ...state.generalInfo},
-
-            branchOfficerInfo: {...branchOfficerInfo, ...state.branchOfficerInfo},
+            owgtMast: {
+                ...(context?.amend?.owgtMast ?? context?.bpm?.data?.owgtMast ?? {}),
+                ...state.owgtMast,
+            },
 
             customerRows: state.customerRows.length
 
@@ -203,10 +178,6 @@ export const useOverviewStore = create((set, get) => ({
                 ? state.eeRows
 
                 : attachments.eeRows ?? [],
-
-            generalNote: state.generalNote || attachments.generalNote || '',
-
-            bankOpinion: state.bankOpinion || attachments.bankOpinion || '',
 
         }));
 
@@ -254,17 +225,7 @@ export const useOverviewStore = create((set, get) => ({
 
             set((state) => ({
 
-                generalInfo: owgtMast?.generalInfo
-
-                    ? {...state.generalInfo, ...owgtMast.generalInfo}
-
-                    : state.generalInfo,
-
-                branchOfficerInfo: owgtMast?.branchOfficerInfo
-
-                    ? {...state.branchOfficerInfo, ...owgtMast.branchOfficerInfo}
-
-                    : state.branchOfficerInfo,
+                owgtMast: owgtMast ?? {},
 
                 appMast: appMast ?? state.appMast,
 
@@ -273,10 +234,6 @@ export const useOverviewStore = create((set, get) => ({
                 bpmRows: resolvedAttachments?.bpmRows ?? state.bpmRows,
 
                 eeRows: resolvedAttachments?.eeRows ?? state.eeRows,
-
-                generalNote: owgtMast?.generalNote ?? state.generalNote,
-
-                bankOpinion: owgtMast?.bankOpinion ?? state.bankOpinion,
 
                 loading: false,
 
@@ -316,7 +273,7 @@ export const useOverviewStore = create((set, get) => ({
 
      */
 
-    refreshCategory: async ({bpmId, groupKey, cateCd, busyAction}) => {
+    refreshCategory: async ({appId, cateId, userAd, groupKey, cateCd, busyAction}) => {
 
         const busyKey = busyAction
             ? buildActionBusyKey(groupKey, cateCd, busyAction)
@@ -328,7 +285,16 @@ export const useOverviewStore = create((set, get) => ({
 
         try {
 
-            const latestCategory = await getCateMain(bpmId, cateCd);
+            const row = get()[groupKey]?.find((item) =>
+                cateId != null ? String(item.cateId) === String(cateId) : item.cateCd === cateCd,
+            );
+            if (!row) throw new Error('Không tìm thấy danh mục tài liệu');
+            const context = bpmContextStore.getState().context;
+            const latestCategory = await getCateMain(
+                appId ?? row.appId,
+                cateId ?? row.cateId,
+                userAd ?? context?.bpm?.system?.user_id ?? context?.user?.userId ?? '',
+            );
 
             if (!latestCategory) {
 
@@ -342,7 +308,7 @@ export const useOverviewStore = create((set, get) => ({
 
                 [groupKey]: updateAttachmentRow(
                     state[groupKey] ?? [],
-                    cateCd,
+                    row.cateCd,
                     () => enrichedCategory,
                 ),
 
@@ -390,7 +356,7 @@ export const useOverviewStore = create((set, get) => ({
 
         try {
 
-            await uploadOverviewAttachment({
+            await uploadFile({
 
                 bpmId,
 
@@ -402,7 +368,7 @@ export const useOverviewStore = create((set, get) => ({
 
             });
 
-            return await get().refreshCategory({bpmId, groupKey, cateCd: rowKey});
+            return await get().refreshCategory({groupKey, cateCd: rowKey});
 
         } finally {
 
@@ -421,51 +387,14 @@ export const useOverviewStore = create((set, get) => ({
     },
 
     /**
-
-     * Xóa tệp đính kèm khỏi danh mục.
-
-     *
-
-     * @param {object} payload
-
-     * @param {string} [payload.bpmId]
-
-     * @param {string} payload.groupKey
-
-     * @param {string} payload.rowKey
-
-     * @param {string | { id?: string, name: string }} payload.file
-
-     * @returns {Promise<void>}
-
+     * Xóa tệp theo fileId, userAd rồi tải lại danh mục đang hiển thị.
+     * @param {{fileId: string | number, userAd: string, groupKey: string, cateCd: string}} payload
+     * @returns {Promise<object | null>}
      */
-
-    removeFile: async ({bpmId, groupKey, rowKey, cateCd, file}) => {
-
-        const targetCateCd = cateCd ?? rowKey;
-
-        const isString = typeof file === 'string';
-
-        const fileName = isString ? file : (file.fileName ?? file.name);
-
-        const fileId = isString ? undefined : (file.fileId ?? file.id);
-
-        await removeOverviewAttachment({
-
-            bpmId,
-
-            groupKey,
-
-            categoryKey: targetCateCd,
-
-            fileId,
-
-            fileName,
-
-        });
-
-        return await get().refreshCategory({bpmId, groupKey, cateCd: targetCateCd});
-
+    removeFile: async ({fileId, userAd, groupKey, cateCd}) => {
+        if (fileId == null || fileId === '') throw new Error('Thiếu fileId để xóa tệp');
+        await deleteFile({fileId, userAd});
+        return get().refreshCategory({groupKey, cateCd, userAd});
     },
 
     /**
@@ -498,7 +427,7 @@ export const useOverviewStore = create((set, get) => ({
 
         try {
 
-            const generated = await generateOverviewDocument({
+            const generated = await generateDocument({
 
                 bpmId,
 
@@ -506,7 +435,7 @@ export const useOverviewStore = create((set, get) => ({
 
             });
 
-            await get().refreshCategory({bpmId, groupKey, cateCd: targetCateCd});
+            await get().refreshCategory({groupKey, cateCd: targetCateCd});
 
             return generated;
 
@@ -518,118 +447,60 @@ export const useOverviewStore = create((set, get) => ({
 
     },
 
-    runOcrGdn: async ({bpmId, userAd, cateCd, rowKey, groupKey}) => {
-        const targetCateCd = cateCd ?? rowKey;
-        const busyKey = buildActionBusyKey(groupKey, targetCateCd, 'ocr-gdn');
+    runOcr: async ({cateId, userAd, folderId}) => {
+        const groupKey = Object.values(ATTACHMENT_GROUPS).find((key) =>
+            get()[key].some((row) => String(row.cateId) === String(cateId)),
+        );
+        const row = get()[groupKey]?.find((item) => String(item.cateId) === String(cateId));
+        if (!row) throw new Error('Không tìm thấy danh mục OCR');
+
+        const action = row.cateCd === 'BGF38' ? 'ocr-txtv' : 'ocr-gdn';
+        const busyKey = buildActionBusyKey(groupKey, row.cateCd, action);
         setBusyAction(set, busyKey);
 
         try {
-            const result = await triggerOverviewOcrGdn({
-                bpmId,
-                userAd,
-                cateCd: targetCateCd,
-            });
-
-            await get().refreshCategory({bpmId, groupKey, cateCd: targetCateCd});
-
+            const result = await doOcr({cateId, userAd, folderId});
+            await get().refreshCategory({appId: row.appId, cateId: row.cateId, userAd, groupKey, cateCd: row.cateCd});
             return result;
         } finally {
             clearBusyAction(set, busyKey);
         }
     },
 
-    viewOcrGdn: async ({bpmId, groupKey, rowKey}) => {
-        const busyKey = buildActionBusyKey(groupKey, rowKey, 'view-ocr-gdn');
-        setBusyAction(set, busyKey);
-
+    viewOcr: async ({folderId, ocrId}) => {
+        const matchesResult = (row) => row.cateFiles?.some((file) =>
+            String(file.folderId ?? row.folderId ?? row.ocrFolderId) === String(folderId) &&
+            (String(file.ocrId) === String(ocrId) ||
+                file.cateOcrRes?.some((result) => String(result.ocrId) === String(ocrId))),
+        );
+        const groupKey = Object.values(ATTACHMENT_GROUPS).find((key) =>
+            get()[key].some(matchesResult),
+        );
+        const row = get()[groupKey]?.find(matchesResult);
+        const busyKey = row
+            ? buildActionBusyKey(groupKey, row.cateCd, row.cateCd === 'BGF38' ? 'view-ocr-txtv' : 'view-ocr-gdn')
+            : null;
+        if (busyKey) setBusyAction(set, busyKey);
         try {
-            const result = await viewOverviewOcrGdn({
-                bpmId,
-                categoryKey: rowKey,
-            });
-
-            if (result?.status !== undefined) {
-                updateRowStatus(set, groupKey, rowKey, result.status);
-            }
-
-            return result;
+            return await viewOcrResult({folderId, ocrId});
         } finally {
-            clearBusyAction(set, busyKey);
+            if (busyKey) clearBusyAction(set, busyKey);
         }
     },
 
-    applyOcrGdn: async ({bpmId, groupKey, cateCd, rowKey}) => {
-        const targetCateCd = cateCd ?? rowKey;
-        const busyKey = buildActionBusyKey(groupKey, targetCateCd, 'apply-ocr-gdn');
+    applyOcr: async ({cateCd, fileId, folderId}) => {
+        const groupKey = Object.values(ATTACHMENT_GROUPS).find((key) =>
+            get()[key].some((row) => row.cateCd === cateCd &&
+                row.cateFiles?.some((file) => String(file.fileId) === String(fileId))),
+        );
+        const row = get()[groupKey]?.find((item) => item.cateCd === cateCd);
+        if (!row) throw new Error('Không tìm thấy tệp áp dụng OCR');
+        const action = cateCd === 'BGF38' ? 'apply-ocr-txtv' : 'apply-ocr-gdn';
+        const busyKey = buildActionBusyKey(groupKey, cateCd, action);
         setBusyAction(set, busyKey);
-
         try {
-            const result = await applyOverviewOcrGdn({
-                bpmId,
-                categoryKey: targetCateCd,
-            });
-
-            await get().refreshCategory({bpmId, groupKey, cateCd: targetCateCd});
-
-            return result;
-        } finally {
-            clearBusyAction(set, busyKey);
-        }
-    },
-
-    runOcrTxtv: async ({bpmId, userAd, cateCd, rowKey, groupKey}) => {
-        const targetCateCd = cateCd ?? rowKey;
-        const busyKey = buildActionBusyKey(groupKey, targetCateCd, 'ocr-txtv');
-        setBusyAction(set, busyKey);
-
-        try {
-            const result = await triggerOverviewOcrTxtv({
-                bpmId,
-                userAd,
-                cateCd: targetCateCd,
-            });
-
-            await get().refreshCategory({bpmId, groupKey, cateCd: targetCateCd});
-
-            return result;
-        } finally {
-            clearBusyAction(set, busyKey);
-        }
-    },
-
-    viewOcrTxtv: async ({bpmId, groupKey, rowKey}) => {
-        const busyKey = buildActionBusyKey(groupKey, rowKey, 'view-ocr-txtv');
-        setBusyAction(set, busyKey);
-
-        try {
-            const result = await viewOverviewOcrTxtv({
-                bpmId,
-                categoryKey: rowKey,
-            });
-
-            if (result?.status !== undefined) {
-                updateRowStatus(set, groupKey, rowKey, result.status);
-            }
-
-            return result;
-        } finally {
-            clearBusyAction(set, busyKey);
-        }
-    },
-
-    applyOcrTxtv: async ({bpmId, groupKey, cateCd, rowKey}) => {
-        const targetCateCd = cateCd ?? rowKey;
-        const busyKey = buildActionBusyKey(groupKey, targetCateCd, 'apply-ocr-txtv');
-        setBusyAction(set, busyKey);
-
-        try {
-            const result = await applyOverviewOcrTxtv({
-                bpmId,
-                categoryKey: targetCateCd,
-            });
-
-            await get().refreshCategory({bpmId, groupKey, cateCd: targetCateCd});
-
+            const result = await applyOcrResult({cateCd, fileId, folderId});
+            await get().refreshCategory({appId: row.appId, cateId: row.cateId, groupKey, cateCd});
             return result;
         } finally {
             clearBusyAction(set, busyKey);
@@ -654,17 +525,12 @@ export const useOverviewStore = create((set, get) => ({
 
      */
 
-    refreshOcrStatus: async ({bpmId, groupKey, rowKey, cateCd}) => {
+    refreshOcrStatus: async ({appId, cateId, userAd, groupKey, rowKey, cateCd}) => {
         const targetCateCd = cateCd ?? rowKey;
-
-        await getOverviewOcrStatus({
-            bpmId,
-            cateCd: targetCateCd,
-            categoryKey: targetCateCd,
-        });
-
         return get().refreshCategory({
-            bpmId,
+            appId,
+            cateId,
+            userAd,
             groupKey,
             cateCd: targetCateCd,
             busyAction: 'refresh',
@@ -683,7 +549,7 @@ export const useOverviewStore = create((set, get) => ({
 
      */
 
-    setGeneralNote: (value) => set({generalNote: value}),
+    setGeneralNote: (value) => set((state) => ({owgtMast: {...state.owgtMast, noteInfo: value}})),
 
     /**
 
@@ -697,45 +563,45 @@ export const useOverviewStore = create((set, get) => ({
 
      */
 
-    setBankOpinion: (value) => set({bankOpinion: value}),
+    setBankOpinion: (value) => set((state) => ({owgtMast: {...state.owgtMast, bankDemand: value}})),
 
-    setGeneralInfoField: (key, value) =>
-        set((state) => ({
-            generalInfo: {
-                ...state.generalInfo,
-                [key]: value,
-            },
-        })),
-
-    setBranchOfficerField: (key, value) =>
-        set((state) => ({
-            branchOfficerInfo: {
-                ...state.branchOfficerInfo,
-                [key]: value,
-            },
-        })),
+    setOwgtMastField: (key, value) =>
+        set((state) => ({owgtMast: {...state.owgtMast, [key]: value}})),
 
     /**
 
-     * Lưu đồng thời Ghi chú - Tổng quan và Ý kiến ngân hàng xuống service.
+     * Lưu toàn bộ thông tin tổng quan hoặc các trường được truyền trong request.
 
      *
 
-     * @param {string} [bpmId]
+     * @param {string} appId
+     * @param {object} [updateOwgtMastReq]
 
      * @returns {Promise<void>}
 
      */
 
-    persistNotes: async (bpmId) => {
+    persistOwgtMast: async (appId, updateOwgtMastReq) => {
+        if (appId == null || appId === '') throw new Error('Thiếu appId để lưu thông tin tổng quan');
+        const state = get();
+        const request = updateOwgtMastReq ?? state.owgtMast;
+        set({savingOwgtMast: true});
+        try {
+            return await updateOwgtMast(appId, request);
+        } finally {
+            set({savingOwgtMast: false});
+        }
+    },
 
-        const {generalNote, bankOpinion} = get();
+    persistNotes: async (appId) => {
+
+        const {noteInfo, bankDemand} = get().owgtMast;
 
         set({savingNotes: true});
 
         try {
 
-            await saveOverviewNotes({bpmId, generalNote, bankOpinion});
+            await get().persistOwgtMast(appId, {noteInfo, bankDemand});
 
         } finally {
 

@@ -1111,57 +1111,191 @@ export const MOCK_CATEGORY_LIST = [
 ];
 
 export const MOCK_APP_VALUE = {
-    appStat: '01A',          // Trạng thái hồ sơ: 01A | 01B | 02..05 | 06A | 06B | 07..09 | 10.1 | 10.2 | 11..19 | 15.1 | 15.2
-    chanId: 'A497_BPM',      // [BỔ SUNG MOCK] Kênh giao dịch: 'A497_BPM' (Quầy) | 'EFAST' (eFAST)
-    editFlag: 'EDIT',        // Cờ chỉnh sửa (chỉ kiểm tra ở trạng thái 11): 'EDIT' | 'ADD' | 'END'
-    step: 'MAKER',           // Màn hình hiện tại: 'MAKER' | 'VIEW' | 'CONSULT' | 'CHECKER1' | 'CHECKER2' | 'SIGN'
+    "createdDt": "2026-12-11T07:36:09.000Z",
+    "bpmFlowId": "2072.11223",
+    "cifNo": "300054321",
+    "appId": "681BGI261211002300",
+    "bpmFlowName": "Phát hành BL",
+    "bpmFlowType": null,
+    "bpmTaskId": "2078.29349",
+    "bpmTaskName": "BR_MAKER Khởi tạo hồ sơ",
+    "poolId": "PL4684e35c-f136-4450-9d64-08bbcab3e4db",
+    "efastId": null,
+    "crmId": null,
+    "ecId": null,
+    "egpId": null,
+    "chanId": "A497_BPM",
+    "chanNm": "BPM",
+    "brnId": "681",
+    "brnNm": "CN Đăk Nông",
+    "tfBrnId": null,
+    "roomId": "68198",
+    "cifName": "CONG TY CO PHAN VIET HOA 123",
+    "trxProd": "OWGT",
+    "trxRef": null,
+    "trxAmt": "1",
+    "trxCcy": "VND",
+    "lmtType": "LIMIT",
+    "reqType": "PHBG",
+    "appStat": "06A",
+    "rmSaveStat": null,
+    "brconStat": "N",
+    "hoconStat": "N",
+    "shoConsultStat": "N",
+    "appCrdt": "11/12/2026",
+    "APP_UPDT": null,
+    "appUpdt": null,
+    "taskNo": null,
+    "taskAtime": null,
+    "taskStime": null,
+    "brConsult": null,
+    "hoConsult": null,
+    "shoConsult": null,
+    "apAuthFlag": null,
+    "tfRouteFlag": null,
+    "currentUserId": "HPT-TUTDA",
+    "roleCrUserId": "LC_BR_RM_MK,LC_BR_TF_MK",
+    "signTypeFlag": null,
+    "MK_MKUID": null,
+    "mk_dpm_cd": null,
+    "mkRole": null,
+    "mkMkadt": null,
+    "mkMksdt": null,
+    "mkMkedt": null,
+    "ckUid": null,
+    "ckRole1": null,
+    "ckAdt1": null,
+    "ckSdt1": null,
+    "ckEdt1": null,
+    "ckUid2": null,
+    "ckRole2": null,
+    "ckAdt2": null,
+    "ckSdt2": null,
+    "ckEdt2": null,
+    "apUid": null,
+    "apAdt": "1970-01-01T00:00:00.000Z",
+    "apSdt": "1970-01-01T00:00:00.000Z",
+    "apEdt": null,
+    "rcvUid": null,
+    "rcvRole": null,
+    "rcvAdt": "1970-01-01T00:00:00.000Z",
+    "rcvSdt": "1970-01-01T00:00:00.000Z",
+    "rcvEdt": "1970-01-01T00:00:00.000Z",
+    "cmmUid": null,
+    "cmmRole": null,
+    "cmmAdt": "1970-01-01T00:00:00.000Z",
+    "cmmSdt": "1970-01-01T00:00:00.000Z",
+    "cmmEdt": "1970-01-01T00:00:00.000Z",
+    "bpmUrl": null,
+    "ckUid1": null,
+    "ckUnm1": null,
+    "mkUnm": "Trần Duy Anh Tú",
+    "roomNm": "CN Đăk Nông",
+    "mkUid": null,
+    "apRole1": null,
+    "apUnm": null,
+    "editFlg": null,
+    "bgType": "AP",
+    "bgTypeNm": "AP - Bảo lãnh tiền ứng trước",
+    "isJointVenture": null,
+    "docApprFlag": null,
+    "bgNo": null,
+    "ecRejectDir": null,
+    "amlCheckReq": false,
 
-    // cờ yêu cầu tư vấn = Yes
-    consconsnsultFlg: true,
-    tfRouteFlg: 'HO',        // Phân luồng xử lý TTTM: 'HO' | 'BR' | null
-    isCheckAML: false,       // Cờ kiểm tra cấm vận (AML)
-    amdType: 'commit',       // Cờ sửa đổi: 'commit' (Sửa đổi biện pháp đảm bảo) | 'internal' (Sửa đổi nội bộ) | null
-    amdFlagOthr: [],         // [BỔ SUNG MOCK] Các trị giá thay đổi khi sửa đổi nội bộ: ['COMM' | 'SUBIND' | 'CREDORI']
-    signTypeFlg: 'MANUAL',   // [BỔ SUNG MOCK] Hình thức ký thư sửa đổi (BGF51 ở trạng thái 15): 'MANUAL' | 'ESIGN'
-    isMaker: true,           // [BỔ SUNG MOCK] User hiện tại là Maker của hồ sơ (TF_Maker)
-    userRole: 'LC_BR_TF_MK', // [BỔ SUNG MOCK] Role user hiện tại: 'LC_HO_TF_MK' | 'LC_BR_RM_MAKER' | 'LC_BR_RM_CHECKER' | ...
+    // Các trường hiện tại chưa có trong response appMast.
+    "editFlag": "EDIT",
+    "step": "MAKER",
+    "consconsnsultFlg": true,
+    "tfRouteFlg": "HO",
+    "isCheckAML": false,
+    "amdType": "commit",
+    "amdFlagOthr": [],
+    "signTypeFlg": "MANUAL",
+    "isMaker": true,
+    "userRole": "LC_BR_TF_MK"
 };
 
 export const MOCK_OWGT_MAST = {
-    generalInfo: {
-        cifNo: '1002345678',
-        customerName: 'CÔNG TY CỔ PHẦN XÂY DỰNG VÀ THƯƠNG MẠI VIỆT NAM',
-        address: 'Tầng 12, Tòa nhà VietinBank, 108 Trần Hưng Đạo, Hoàn Kiếm, Hà Nội',
-        customerSegment: 'KHDN Lớn',
-        contactName: 'Nguyễn Văn An',
-        channel: 'A497_BPM',
-        transactionStatus: 'Đang xử lý',
-        transactionType: 'Sửa đổi bảo lãnh',
-        requestType: 'Phát hành sửa đổi',
-        guaranteeMethod: 'Thư bảo lãnh',
-        efastTransNo: 'EF202612150001',
-        ecTransNo: 'EC202612150001',
-        egpRequestNo: 'EGP202612150001',
-        relatedBpmTransNo: '681IMP25204654294',
-        bgNo: 'BG681260000123',
-        relatedBgNo: 'BG681260000100',
-        originalBgNo: 'BG681250000088',
-        debtGroupStatus: 'Nhóm 1',
+    "appId": "681BGI261211002300",
+    "poolId": null,
+    "efastId": null,
+    "cifNo": "300054321",
+    "cifName": "CONG TY CO PHAN VIET HOA 123",
+    "cifSmnm": "KHDN VI MO",
+    "cifAddr": "183 NGUYEN LUONG BANG, 34 CUA NAM",
+    "cifContName": null,
+    "chanId": null,
+    "chanNm": "Quầy",
+    "trxStat": "06A",
+    "trxStatNm": "Hồ sơ phát hành mới tại Quầy",
+    "trxType": "PHBG",
+    "reqType": {
+        "name": "PHBG",
+        "value": "PHBG"
     },
-    branchOfficerInfo: {
-        rmCode: 'RM00123',
-        rmName: 'Trần Thị Bích',
-        rmDeptName: 'Phòng KHDN 1',
-        tfOfficerCode: 'HUNGND14',
-        tfOfficerName: 'Nguyễn Đức Hùng',
-        tfDeptName: 'Phòng Tài trợ thương mại',
-        tfPhone: '0912345678',
+    "ecId": null,
+    "bgNo": null,
+    "egpId": null,
+    "lmtType": {
+        "name": "LIMIT",
+        "value": null
     },
+    "rltBpmId": null,
+    "brnId": null,
+    "brnNm": null,
+    "trxDate": null,
+    "apAuthFlag": null,
+    "rmId": {
+        "name": "HPT-TUTDA",
+        "value": "HPT-TUTDA"
+    },
+    "rmNm": "Trần Duy Anh Tú",
+    "rmDpm": "068100000",
+    "rmDpmNm": "CN Đăk Nông",
+    "noteInfo": null,
+    "createdBy": null,
+    "createdDt": null,
+    "updatedBy": null,
+    "updatedDt": null,
+    "riskIcic": null,
+    "riskCif": null,
+    "isKo": null,
+    "roomId": null,
+    "bankDemand": null,
+    "cifSmcd": null,
+    "deptGrpIcic": null,
+    "deptGrpCif": 5,
+    "dataInit": null,
+    "deptGrpIcicOwn": null,
+    "deptGrpCifOwn": null,
+    "koDescOwn": null,
+    "isKoOwn": null,
+    "tfId": {
+        "name": "HPT-TUTDA",
+        "value": "HPT-TUTDA"
+    },
+    "tfNm": "Trần Duy Anh Tú",
+    "tfDpm": "068100000",
+    "tfDpmNm": "CN Đăk Nông",
+    "tfPhno": null,
+    "userId": null,
+    "tfBrUserNm": null,
+    "cifContactName": null,
+    "tfRouteFlagNm": null,
+    "tfRouteFlag": {
+        "name": null,
+        "value": null
+    },
+    "trxTypeNm": "Phát hành bảo lãnh",
+    "reqTypeNm": "Phát hành",
+    "lmtTypeNm": "Hạn mức",
+    "isDebt10d": false
 };
 
 // ==================== MOCK SERVICE HANDLERS ====================
 
-const OCR_STAT_SEQUENCE = [null, 'WAITING_OCR', 'PENDING', 'APPROVED', 'FILLED'];
+const OCR_STAT_SEQUENCE = [null, 'WAITING_OCR', 'WAITING_CONFIRM', 'CONFIRMED', 'APPROVED', 'FILLED'];
 
 const findMockCategory = (cateCd) => {
     const normalizedCode = String(cateCd ?? '').trim().toUpperCase();
@@ -1179,23 +1313,16 @@ const getNextMockOcrStat = (current) => {
     return OCR_STAT_SEQUENCE[Math.min(idx + 1, OCR_STAT_SEQUENCE.length - 1)];
 };
 
-export const mockGetOwgtMast = (bpmId, userAd) => ({
-    generalInfo: {
-        ...MOCK_OWGT_MAST.generalInfo,
-        relatedBpmTransNo: bpmId || MOCK_OWGT_MAST.generalInfo.relatedBpmTransNo,
-    },
-    branchOfficerInfo: {
-        ...MOCK_OWGT_MAST.branchOfficerInfo,
-        tfOfficerCode: userAd || MOCK_OWGT_MAST.branchOfficerInfo.tfOfficerCode,
-    },
-});
+export const mockGetOwgtMast = (_bpmId, _userAd) => structuredClone(MOCK_OWGT_MAST);
 
 export const mockGetAppMast = () => ({ ...MOCK_APP_VALUE });
 
 export const mockGetCateMainList = () => MOCK_CATEGORY_LIST;
 
-export const mockGetCateMain = (cateCd) => {
-    const matched = findMockCategory(cateCd);
+export const mockGetCateMain = (appId, cateId, _userAd) => {
+    const matched = MOCK_CATEGORY_LIST.find((item) =>
+        String(item.appId) === String(appId) && String(item.cateId) === String(cateId),
+    );
     if (!matched) return null;
 
     return {
@@ -1206,7 +1333,7 @@ export const mockGetCateMain = (cateCd) => {
     };
 };
 
-export const mockUploadOverviewAttachment = ({ bpmId, categoryKey, cateCd, file } = {}) => {
+export const mockuploadFile = ({ bpmId, categoryKey, cateCd, file } = {}) => {
     const matched = findMockCategory(cateCd ?? categoryKey);
     if (!matched) return null;
 
@@ -1248,26 +1375,23 @@ export const mockUploadOverviewAttachment = ({ bpmId, categoryKey, cateCd, file 
     return { file: newFile };
 };
 
-export const mockRemoveOverviewAttachment = ({ categoryKey, cateCd, fileId, fileName } = {}) => {
-    const matched = findMockCategory(cateCd ?? categoryKey);
-    if (!matched || !Array.isArray(matched.cateFiles)) return null;
+export const mockdeleteFile = ({ fileId, userAd: _userAd }) => {
+    if (fileId == null || fileId === '') throw new Error('Thiếu fileId để xóa tệp');
+    const matched = MOCK_CATEGORY_LIST.find((category) =>
+        category.cateFiles?.some((file) => String(file.fileId) === String(fileId)),
+    );
+    if (!matched) throw new Error('Không tìm thấy tệp cần xóa');
 
-    matched.cateFiles = matched.cateFiles.filter((item) => {
-        if (fileId !== undefined && fileId !== null && item.fileId !== undefined) {
-            return String(item.fileId) !== String(fileId);
-        }
-        return item.fileName !== fileName;
-    });
+    matched.cateFiles = matched.cateFiles.filter((file) => String(file.fileId) !== String(fileId));
 
     return {
         removed: true,
-        fileId: fileId ?? null,
-        fileName: fileName ?? '',
+        fileId,
     };
 };
 
-export const mockTriggerOverviewOcr = ({ cateCd, categoryKey } = {}) => {
-    const matched = findMockCategory(cateCd ?? categoryKey);
+export const mockdoOcr = ({ cateId } = {}) => {
+    const matched = MOCK_CATEGORY_LIST.find((item) => String(item.cateId) === String(cateId));
     if (matched && Array.isArray(matched.cateFiles)) {
         matched.cateFiles = matched.cateFiles.map((file) => ({
             ...file,

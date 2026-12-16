@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+    buildRuleContext,
     resolveCategoryActions,
     resolveCategoryNote,
     resolveCategoryStatus,
@@ -23,6 +24,53 @@ const bpmDashFile = { fileId: 2, fileName: 'b.pdf', fileServ: 'A497-BPM', ocrSta
 const efastFile = { fileId: 3, fileName: 'c.pdf', fileServ: 'EFAST', ocrStat: 'FILLED' };
 
 describe('overview-attachments.resolve', () => {
+    it('ưu tiên trường appMast mới, kể cả null và false, so với trường mock cũ', () => {
+        expect(buildRuleContext({
+            editFlg: null, editFlag: 'EDIT',
+            tfRouteFlag: 'BR', tfRouteFlg: 'HO',
+            signTypeFlag: null, signTypeFlg: 'MANUAL',
+            amlCheckReq: false, isCheckAML: true,
+        })).toMatchObject({
+            editFlag: '', tfRouteFlg: 'BR', signTypeFlg: '', isCheckAML: false,
+        });
+    });
+    it.each([
+        ['WAITING_OCR', 'Chờ xử lý OCR'],
+        ['WAITING_CONFIRM', 'chờ xác nhận OCR'],
+        ['CONFIRMED', 'Chờ xác nhận OCR'],
+        ['FAILED', 'OCR thất bại'],
+        ['APPROVED', 'Đã xác nhận OCR'],
+        ['FILLED', 'Đã áp dụng OCR'],
+        ['REJECTED', 'Đã từ chối OCR'],
+    ])('hiển thị nhãn %s từ file, kết quả OCR hoặc danh mục', (status, label) => {
+        const ocrStat = ` ${status.toLowerCase()} `;
+        const categories = [
+            makeCategory('BGF37', 'CUST', [{ ...bpmFile, ocrStat }]),
+            makeCategory('BGF37', 'CUST', [{ ...bpmFile, ocrStat: null, cateOcrRes: [{ ocrStat }] }]),
+            { ...makeCategory('BGF37'), cateStat: ocrStat },
+        ];
+
+        for (const category of categories) {
+            expect(resolveCategoryStatus(category)).toBe(label);
+        }
+    });
+
+    it.each(['BGF37', 'BGF38'])('%s: đồng bộ thao tác cho các trạng thái OCR mới', (cateCd) => {
+        const maker = { appStat: '01A', chanId: 'A497_BPM', step: 'MAKER' };
+        const view = { ...maker, step: 'VIEW' };
+        const suffix = cateCd === 'BGF38' ? 'txtv' : 'gdn';
+
+        for (const ocrStat of ['WAITING_CONFIRM', 'CONFIRMED', 'FAILED', 'REJECTED']) {
+            const category = makeCategory(cateCd, 'CUST', [{ ...bpmFile, ocrStat }]);
+            const expected = ['FAILED', 'REJECTED'].includes(ocrStat)
+                ? [`ocr-${suffix}`]
+                : [`view-ocr-${suffix}`, 'refresh'];
+
+            expect(resolveCategoryActions(category, maker).map((action) => action.action)).toEqual(expected);
+            expect(resolveCategoryActions(category, view)).toEqual([]);
+        }
+    });
+
     it('01A / Quầy / MAKER: BGF37 hiện nút OCR theo từng trạng thái ocrStat và ẩn Tải lên khi có file', () => {
         const appMast = { appStat: '01A', chanId: 'A497_BPM', step: 'MAKER' };
 
@@ -37,27 +85,27 @@ describe('overview-attachments.resolve', () => {
             .toEqual(['ocr-gdn']);
         expect(resolveCategoryStatus(makeCategory('BGF37', 'CUST', [nullFile]))).toBe('');
 
-        // Waiting_ocr -> refresh + 'Chờ OCR'
+        // Waiting_ocr -> refresh + 'Chờ xử lý OCR'
         const waitingFile = { ...bpmFile, ocrStat: 'Waiting_ocr' };
         expect(resolveCategoryActions(makeCategory('BGF37', 'CUST', [waitingFile]), appMast).map((a) => a.action))
             .toEqual(['refresh']);
-        expect(resolveCategoryStatus(makeCategory('BGF37', 'CUST', [waitingFile]))).toBe('Chờ OCR');
+        expect(resolveCategoryStatus(makeCategory('BGF37', 'CUST', [waitingFile]))).toBe('Chờ xử lý OCR');
 
-        // pending -> view-ocr-gdn + refresh + 'Chờ xác nhận'
-        const pendingFile = { ...bpmFile, ocrStat: 'pending' };
-        expect(resolveCategoryActions(makeCategory('BGF37', 'CUST', [pendingFile]), appMast).map((a) => a.action))
+        // waiting_confirm -> view-ocr-gdn + refresh + 'chờ xác nhận OCR'
+        const waitingConfirmFile = { ...bpmFile, ocrStat: 'waiting_confirm' };
+        expect(resolveCategoryActions(makeCategory('BGF37', 'CUST', [waitingConfirmFile]), appMast).map((a) => a.action))
             .toEqual(['view-ocr-gdn', 'refresh']);
-        expect(resolveCategoryStatus(makeCategory('BGF37', 'CUST', [pendingFile]))).toBe('Chờ xác nhận');
+        expect(resolveCategoryStatus(makeCategory('BGF37', 'CUST', [waitingConfirmFile]))).toBe('chờ xác nhận OCR');
 
-        // approved -> view-ocr-gdn + apply-ocr-gdn + refresh + 'Đã xác nhận'
+        // approved -> view-ocr-gdn + apply-ocr-gdn + refresh + 'Đã xác nhận OCR'
         expect(resolveCategoryActions(makeCategory('BGF37', 'CUST', [bpmDashFile]), appMast).map((a) => a.action))
             .toEqual(['view-ocr-gdn', 'apply-ocr-gdn', 'refresh']);
-        expect(resolveCategoryStatus(makeCategory('BGF37', 'CUST', [bpmDashFile]))).toBe('Đã xác nhận');
+        expect(resolveCategoryStatus(makeCategory('BGF37', 'CUST', [bpmDashFile]))).toBe('Đã xác nhận OCR');
 
-        // filled -> view-ocr-gdn + apply-ocr-gdn + refresh + 'Đã áp dụng'
+        // filled -> view-ocr-gdn + apply-ocr-gdn + refresh + 'Đã áp dụng OCR'
         expect(resolveCategoryActions(makeCategory('BGF37', 'CUST', [efastFile]), appMast).map((a) => a.action))
             .toEqual(['view-ocr-gdn', 'apply-ocr-gdn', 'refresh']);
-        expect(resolveCategoryStatus(makeCategory('BGF37', 'CUST', [efastFile]))).toBe('Đã áp dụng');
+        expect(resolveCategoryStatus(makeCategory('BGF37', 'CUST', [efastFile]))).toBe('Đã áp dụng OCR');
     });
 
     it('01A / Quầy / MAKER: BGF38 hiện nút OCR toàn văn theo từng trạng thái ocrStat', () => {
@@ -74,7 +122,7 @@ describe('overview-attachments.resolve', () => {
                 .map((a) => a.action),
         ).toEqual(['refresh']);
         expect(
-            resolveCategoryActions(makeCategory('BGF38', 'CUST', [{ ...bpmFile, ocrStat: 'pending' }]), appMast)
+            resolveCategoryActions(makeCategory('BGF38', 'CUST', [{ ...bpmFile, ocrStat: 'waiting_confirm' }]), appMast)
                 .map((a) => a.action),
         ).toEqual(['view-ocr-txtv', 'refresh']);
         expect(

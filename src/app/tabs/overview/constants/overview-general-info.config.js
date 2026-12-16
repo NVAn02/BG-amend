@@ -5,13 +5,7 @@
  */
 
 export const OVERVIEW_REQUEST_TYPE_OPTIONS = Object.freeze([
-
-    { value: 'Tư vấn', label: 'Tư vấn' },
-
-    { value: 'Phát hành sửa đổi', label: 'Phát hành sửa đổi' },
-
-    { value: 'Giảm trừ một phần', label: 'Giảm trừ một phần' },
-
+    { value: 'PHBG', label: 'Phát hành' },
 ]);
 
 /**
@@ -40,7 +34,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'customerName',
+        key: 'cifName',
 
         label: 'Tên khách hàng',
 
@@ -52,7 +46,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'address',
+        key: 'cifAddr',
 
         label: 'Địa chỉ',
 
@@ -66,7 +60,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'customerSegment',
+        key: 'cifSmnm',
 
         label: 'Đối tượng khách hàng',
 
@@ -78,7 +72,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'contactName',
+        key: 'cifContName',
 
         label: 'Tên liên hệ của khách hàng',
 
@@ -92,7 +86,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'channel',
+        key: 'chanNm',
 
         label: 'Kênh gửi đề nghị',
 
@@ -104,7 +98,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'transactionStatus',
+        key: 'trxStatNm',
 
         label: 'Trạng thái giao dịch',
 
@@ -116,7 +110,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'transactionType',
+        key: 'trxTypeNm',
 
         label: 'Loại giao dịch',
 
@@ -128,7 +122,8 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'requestType',
+        key: 'reqType',
+        objectValue: true,
 
         label: 'Loại đề nghị',
 
@@ -142,7 +137,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'guaranteeMethod',
+        key: 'lmtTypeNm',
 
         label: 'Phương thức bảo lãnh',
 
@@ -156,7 +151,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'efastTransNo',
+        key: 'efastId',
 
         label: 'Số giao dịch eFAST',
 
@@ -168,7 +163,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'ecTransNo',
+        key: 'ecId',
 
         label: 'Số giao dịch EC',
 
@@ -180,7 +175,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'egpRequestNo',
+        key: 'egpId',
 
         label: 'Số đề nghị phát hành eGP',
 
@@ -192,7 +187,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'relatedBpmTransNo',
+        key: 'rltBpmId',
 
         label: 'Số giao dịch BPM liên quan',
 
@@ -240,7 +235,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
 
     {
 
-        key: 'debtGroupStatus',
+        key: 'deptGrpCif',
 
         label: 'Tình trạng nhóm nợ bên đề nghị',
 

@@ -7,16 +7,16 @@ import {
 } from '../../constants/overview-attachment-rules.config.js';
 
 const STATUS_LABELS = Object.freeze({
-    WAITING_OCR: 'Chờ OCR',
-    PENDING: 'Chờ xác nhận',
-    APPROVED: 'Đã xác nhận',
-    FILLED: 'Đã áp dụng',
-    ERROR: 'Lỗi xử lý OCR',
-    FAILED: 'Lỗi xử lý OCR',
-    ACTIVE: '',
+    WAITING_OCR: 'Chờ xử lý OCR',
+    WAITING_CONFIRM: 'Chờ xác nhận OCR',
+    CONFIRMED: 'Chờ xác nhận OCR',
+    FAILED: 'OCR thất bại',
+    APPROVED: 'Đã xác nhận OCR',
+    FILLED: 'Đã áp dụng OCR',
+    REJECTED: 'Đã từ chối OCR',
 });
 
-const KNOWN_OCR_STATES = ['WAITING_OCR', 'PENDING', 'APPROVED', 'FILLED', 'ERROR', 'FAILED'];
+const KNOWN_OCR_STATES = Object.keys(STATUS_LABELS);
 const VIEWABLE_OCR_STATES = new Set(['APPROVED', 'FILLED']);
 const UPLOAD_ACTION_TYPES = new Set(['upload-pdf', 'upload-other']);
 
@@ -39,8 +39,11 @@ const UPLOAD_ACTION_TYPES = new Set(['upload-pdf', 'upload-other']);
  * }}
  */
 export const buildRuleContext = (appMast) => {
+    const sourceField = (key, legacyKey) => Object.prototype.hasOwnProperty.call(appMast ?? {}, key)
+        ? appMast[key]
+        : appMast?.[legacyKey];
     const rawChanId = String(appMast?.chanId ?? '').trim().toUpperCase().replace(/-/g, '_');
-    const rawTfRoute = String(appMast?.tfRouteFlg ?? '').trim().toUpperCase();
+    const rawTfRoute = String(sourceField('tfRouteFlag', 'tfRouteFlg') ?? '').trim().toUpperCase();
     const rawAmdType = String(appMast?.amdType ?? '').trim().toUpperCase();
     const rawAmdFlagOthr = Array.isArray(appMast?.amdFlagOthr)
         ? appMast.amdFlagOthr.map((flag) => String(flag ?? '').trim().toUpperCase()).filter(Boolean)
@@ -49,13 +52,13 @@ export const buildRuleContext = (appMast) => {
     return {
         appStat: String(appMast?.appStat ?? '').trim().toUpperCase(),
         chanId: rawChanId,
-        editFlag: String(appMast?.editFlag ?? '').trim().toUpperCase(),
+        editFlag: String(sourceField('editFlg', 'editFlag') ?? '').trim().toUpperCase(),
         step: String(appMast?.step ?? '').trim().toUpperCase(),
         tfRouteFlg: rawTfRoute || null,
-        isCheckAML: Boolean(appMast?.isCheckAML),
+        isCheckAML: Boolean(sourceField('amlCheckReq', 'isCheckAML')),
         amdType: rawAmdType || null,
         amdFlagOthr: rawAmdFlagOthr,
-        signTypeFlg: String(appMast?.signTypeFlg ?? '').trim().toUpperCase(),
+        signTypeFlg: String(sourceField('signTypeFlag', 'signTypeFlg') ?? '').trim().toUpperCase(),
         isMaker: Boolean(appMast?.isMaker),
         userRole: String(appMast?.userRole ?? '').trim().toUpperCase(),
     };
@@ -131,7 +134,7 @@ const isBpmFileServ = (file) => {
 };
 
 /**
- * Trích xuất trạng thái OCR hiện tại của danh mục (`WAITING_OCR` | `PENDING` | `APPROVED` | `FILLED` | `null`).
+ * Trích xuất trạng thái OCR hiện tại của danh mục theo `KNOWN_OCR_STATES`, hoặc `null`.
  *
  * @param {object} category
  * @returns {string | null}
@@ -179,11 +182,10 @@ const hasViewableOcrResult = (category) => VIEWABLE_OCR_STATES.has(getCategoryOc
 
 /**
  * Xác định cụm nút OCR theo trạng thái `ocrStat`:
- * - null        -> nút OCR
- * - WAITING_OCR -> nút Trạng thái (refresh)
- * - PENDING     -> nút Xem kết quả OCR
- * - APPROVED    -> nút Xem kết quả OCR + Áp dụng OCR
- * - FILLED      -> nút Xem kết quả OCR + Áp dụng OCR
+ * - null / FAILED / REJECTED -> nút OCR
+ * - WAITING_OCR              -> nút Trạng thái (refresh)
+ * - WAITING_CONFIRM / CONFIRMED -> nút Xem kết quả OCR + Trạng thái
+ * - APPROVED / FILLED        -> nút Xem kết quả OCR + Áp dụng OCR + Trạng thái
  *
  * @param {boolean} isFullText
  * @param {object} category
@@ -208,12 +210,15 @@ const expandOcrClusterActions = (isFullText, category) => {
         case 'WAITING_OCR':
             return [refreshAction];
 
-        case 'PENDING':
+        case 'WAITING_CONFIRM':
+        case 'CONFIRMED':
             return [viewAction, refreshAction];
 
         case 'APPROVED':
-        case 'FILLED':
             return [viewAction, applyAction, refreshAction];
+        
+        case 'FILLED':
+             return [viewAction, applyAction];
 
         default:
             return [ocrAction];

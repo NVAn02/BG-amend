@@ -1,14 +1,10 @@
 import { Fragment } from 'react';
 
-import { useBpmContext } from '@/context/bpm-context.store.js';
-
 import { FormField, TextInput } from '@/components/ui/FormField.jsx';
 
 import { BRANCH_OFFICER_FIELDS } from '../../constants/overview-branch-officer-info.config.js';
 
 import { useOverviewStore } from '../../store/overview.store.js';
-
-import { resolveBranchOfficerInfo } from './overview-branch-officer-info.resolve.js';
 
 const READONLY_INPUT_CLASS =
 
@@ -28,30 +24,11 @@ trong tab Tổng quan.
 
 export const OverviewBranchOfficerInfo = () => {
 
-    const context = useBpmContext();
-
-    const storeInfo = useOverviewStore((state) => state.branchOfficerInfo);
-
-    const setBranchOfficerField = useOverviewStore((state) => state.setBranchOfficerField);
-
-    const resolvedInfo = resolveBranchOfficerInfo(context);
-
-    const info = Object.keys(storeInfo).length > 0 ? storeInfo : resolvedInfo;
-
-    const handleFieldChange = (key, nextValue) => {
-
-        if (Object.keys(storeInfo).length === 0) {
-
-            Object.entries(resolvedInfo).forEach(([k, v]) => {
-
-                setBranchOfficerField(k, v ?? '');
-
-            });
-
-        }
-
-        setBranchOfficerField(key, nextValue);
-
+    const owgtMast = useOverviewStore((state) => state.owgtMast);
+    const setField = useOverviewStore((state) => state.setOwgtMastField);
+    const handleFieldChange = (key, value) => {
+        const field = BRANCH_OFFICER_FIELDS.find((item) => item.key === key);
+        setField(key, field?.objectValue ? {...owgtMast[key], name: value, value} : value);
     };
 
     return (
@@ -64,7 +41,7 @@ export const OverviewBranchOfficerInfo = () => {
 
                     const isDisabled = !field.editable;
 
-                    const rawValue = info?.[field.key];
+                    const rawValue = field.objectValue ? owgtMast[field.key]?.value ?? owgtMast[field.key]?.name : owgtMast[field.key];
 
                     const fieldValue =
 

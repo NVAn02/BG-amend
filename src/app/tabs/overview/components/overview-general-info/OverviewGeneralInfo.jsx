@@ -1,14 +1,10 @@
 import { Fragment } from 'react';
 
-import { useBpmContext } from '@/context/bpm-context.store.js';
-
 import { FormField, TextInput, SelectInput } from '@/components/ui/FormField.jsx';
 
 import { GENERAL_INFO_FIELDS } from '../../constants/overview-general-info.config.js';
 
 import { useOverviewStore } from '../../store/overview.store.js';
-
-import { resolveGeneralInfo } from './overview-general-info.resolve.js';
 
 const READONLY_INPUT_CLASS =
 
@@ -94,30 +90,11 @@ trong tab Tổng quan.
 
 export const OverviewGeneralInfo = () => {
 
-    const context = useBpmContext();
-
-    const storeInfo = useOverviewStore((state) => state.generalInfo);
-
-    const setGeneralInfoField = useOverviewStore((state) => state.setGeneralInfoField);
-
-    const resolvedInfo = resolveGeneralInfo(context);
-
-    const info = Object.keys(storeInfo).length > 0 ? storeInfo : resolvedInfo;
-
-    const handleFieldChange = (key, nextValue) => {
-
-        if (Object.keys(storeInfo).length === 0) {
-
-            Object.entries(resolvedInfo).forEach(([k, v]) => {
-
-                setGeneralInfoField(k, v ?? '');
-
-            });
-
-        }
-
-        setGeneralInfoField(key, nextValue);
-
+    const owgtMast = useOverviewStore((state) => state.owgtMast);
+    const setField = useOverviewStore((state) => state.setOwgtMastField);
+    const handleFieldChange = (key, value) => {
+        const field = GENERAL_INFO_FIELDS.find((item) => item.key === key);
+        setField(key, field?.objectValue ? {...owgtMast[key], name: value, value} : value);
     };
 
     return (
@@ -130,7 +107,7 @@ export const OverviewGeneralInfo = () => {
 
                     const spanClass = field.colSpan === 2 ? 'min-w-0 md:col-span-2' : 'min-w-0';
 
-                    const rawValue = info?.[field.key];
+                    const rawValue = field.objectValue ? owgtMast[field.key]?.value ?? owgtMast[field.key]?.name : owgtMast[field.key];
 
                     const fieldValue =
 

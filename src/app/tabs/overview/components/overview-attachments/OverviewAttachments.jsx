@@ -3,6 +3,7 @@ import CloseCircleOutlined from '@ant-design/icons/es/icons/CloseCircleOutlined'
 import { useOverviewAttachments } from '../../hooks/useOverviewAttachments.js';
 import { ATTACHMENT_GROUPS } from '../../store/overview.store.js';
 import { ActionButton } from './ActionButton.jsx';
+import { OverviewNotes } from './OverviewNotes.jsx';
 
 /**
  * Hiển thị danh sách tệp trong cột Tài liệu (`row.cateFiles`).
@@ -188,8 +189,7 @@ export const OverviewAttachments = () => {
         customerRows,
         bpmRows,
         eeRows,
-        generalNote,
-        bankOpinion,
+        owgtMast,
         fileInputRef,
         handleFileInputChange,
         handleFileInfo,
@@ -235,41 +235,11 @@ export const OverviewAttachments = () => {
                 onAction={handleAction}
             />
 
-            <div className="space-y-4 pt-1">
-                <div>
-                    <label
-                        htmlFor="overview-general-note"
-                        className="mb-1.5 block text-sm font-medium text-gray-800"
-                    >
-                        Ghi chú - Tổng quan
-                    </label>
-                    <textarea
-                        id="overview-general-note"
-                        rows={4}
-                        value={generalNote}
-                        onChange={(e) => handleGeneralNoteChange(e.target.value)}
-                        placeholder="Textarea"
-                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none"
-                    />
-                </div>
-
-                <div>
-                    <label
-                        htmlFor="overview-bank-opinion"
-                        className="mb-1.5 block text-sm font-medium text-gray-800"
-                    >
-                        Ý kiến ngân hàng
-                    </label>
-                    <textarea
-                        id="overview-bank-opinion"
-                        rows={3}
-                        value={bankOpinion}
-                        onChange={(e) => handleBankOpinionChange(e.target.value)}
-                        placeholder="Textarea"
-                        className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:border-blue-500 focus:outline-none"
-                    />
-                </div>
-            </div>
+            <OverviewNotes
+                owgtMast={owgtMast}
+                onNoteInfoChange={handleGeneralNoteChange}
+                onBankDemandChange={handleBankOpinionChange}
+            />
         </div>
     );
 };
