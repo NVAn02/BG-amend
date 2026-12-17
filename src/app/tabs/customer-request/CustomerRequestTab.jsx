@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AMEND_TABS } from '@/constants/tabs.config.js';
 // import { GuaranteeLetterTemplateTab } from './components/GuaranteeLetterTemplateTab.jsx';
-// import { RequestInformationTab } from './components/RequestInformationTab.jsx';
+import { RequestInformationTab } from './components/RequestInformationTab.jsx';
 
 /**
 
@@ -17,18 +17,18 @@ utils) đặt trong folder này; chỉ public API mới re-export qua index.jsx.
 
 Component dùng chung ≥2 tab → nâng lên src/components|hooks|store|services.
 */
-// const CUSTOMER_REQUEST_SUB_TABS = [
-//   {
-//     key: 'requestInformation',
-//     label: 'Thông tin đề nghị',
-//     component: <RequestInformationTab />,
-//   },
-//   {
-//     key: 'guaranteeLetterTemplate',
-//     label: 'Mẫu thư bảo lãnh',
-//     component: <GuaranteeLetterTemplateTab />,
-//   },
-// ];
+const CUSTOMER_REQUEST_SUB_TABS = [
+  {
+    key: 'requestInformation',
+    label: 'Thông tin đề nghị',
+    component: <RequestInformationTab />,
+  },
+  // {
+  //   key: 'guaranteeLetterTemplate',
+  //   label: 'Mẫu thư bảo lãnh',
+  //   component: <GuaranteeLetterTemplateTab />,
+  // },
+];
 
 export const CustomerRequestTab = () => {
   const [activeTab, setActiveTab] = useState(
@@ -41,9 +41,9 @@ export const CustomerRequestTab = () => {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-lg font-semibold">
+      {/* <h2 className="text-lg font-semibold">
         {AMEND_TABS.customerRequest.step}. {AMEND_TABS.customerRequest.label}
-      </h2>
+      </h2> */}
 
       <div className="flex gap-2 border-b">
         {CUSTOMER_REQUEST_SUB_TABS.map((tab) => (
