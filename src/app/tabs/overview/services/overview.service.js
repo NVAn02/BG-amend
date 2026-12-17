@@ -160,3 +160,54 @@ export const applyOcrResult = async ({ cateCd, fileId, folderId }) =>
  */
 export const updateOwgtMast = async (appId, updateOwgtMastReq) =>
     request('updateOwgtMast', { appId, updateOwgtMastReq });
+
+/**
+ * Tìm kiếm danh sách thông tin EC (phân trang) theo `cifNo` và `brnId`.
+ *
+ * @param {string} cifNo
+ * @param {string} brnId
+ * @param {number} [page=1]
+ * @param {number} [size=5]
+ * @returns {Promise<{ listECInfo: Array<object>, total: number }>}
+ */
+export const searchEcList = async (cifNo, brnId, page = 1, size = 5) => {
+    if (USE_MOCK) return (await loadMocks()).mockSearchEcList(cifNo, brnId, page, size);
+    return request('searchEcList', { cifNo, brnId, page, size });
+};
+
+/**
+ * Lấy thông tin user đăng nhập hiện tại (làm đầu vào cho `getListTf`, `getListRm`).
+ *
+ * @param {string} [userAd]
+ * @returns {Promise<{ userAd?: string, brn?: string, role?: string } | null>}
+ */
+export const getUser = async (userAd) => {
+    if (USE_MOCK) return (await loadMocks()).mockGetUser(userAd);
+    return request('getUser', { userAd });
+};
+
+/**
+ * Lấy danh sách cán bộ tài trợ thương mại (TF) dạng `{ name, value }`.
+ *
+ * @param {string} userAd
+ * @param {string} brn
+ * @param {string} role
+ * @returns {Promise<Array<{ name: string, value: string }>>}
+ */
+export const getListTf = async (userAd, brn, role) => {
+    if (USE_MOCK) return (await loadMocks()).mockGetListTf(userAd, brn, role);
+    return request('getListTf', { userAd, brn, role });
+};
+
+/**
+ * Lấy danh sách cán bộ quan hệ khách hàng (RM) dạng `{ name, value }`.
+ *
+ * @param {string} userAd
+ * @param {string} brn
+ * @param {string} role
+ * @returns {Promise<Array<{ name: string, value: string }>>}
+ */
+export const getListRm = async (userAd, brn, role) => {
+    if (USE_MOCK) return (await loadMocks()).mockGetListRm(userAd, brn, role);
+    return request('getListRm', { userAd, brn, role });
+};

@@ -11,6 +11,9 @@ import {
     getAppMast,
     getCateMainList,
     getCateMain,
+    getUser,
+    getListTf,
+    getListRm,
     uploadFile,
     deleteFile,
     generateDocument,
@@ -32,6 +35,9 @@ export const ATTACHMENT_GROUPS = Object.freeze({
 const INITIAL_STATE = Object.freeze({
     owgtMast: {},
     appMast: {},
+    userInfo: null,
+    tfList: [],
+    rmList: [],
     customerRows: [],
     bpmRows: [],
     eeRows: [],
@@ -131,8 +137,9 @@ export const useOverviewStore = create((set, get) => ({
     },
 
     /**
-     * Tải dữ liệu chi tiết tab Tổng quan từ các service (`getOwgtMast`, `getAppMast`, `getCateMainList`)
-     * với loading cục bộ, không chặn tab khác. Response của request cũ (bị request mới thay thế) sẽ bị bỏ qua.
+     * Tải dữ liệu chi tiết tab Tổng quan từ các service (`getOwgtMast`, `getAppMast`, `getCateMainList`,
+     * `getUser` -> `getListTf`, `getListRm`) với loading cục bộ, không chặn tab khác.
+     * Response của request cũ (bị request mới thay thế) sẽ bị bỏ qua.
      *
      * @param {object} [params={}]
      * @param {string} [params.bpmId]
@@ -146,11 +153,32 @@ export const useOverviewStore = create((set, get) => ({
 
         set({ loading: true, error: null });
 
+        const loadOfficerOptions = async () => {
+            const userInfo = await getUser(userAd);
+            if (!userInfo) return { userInfo: null, tfList: [], rmList: [] };
+
+            const resolvedUserAd = userInfo.userAd ?? userInfo.userId ?? userAd ?? '';
+            const resolvedBrn = userInfo.brn ?? userInfo.brnId ?? userInfo.branchCode ?? '';
+            const resolvedRole = userInfo.role ?? userInfo.roleId ?? userInfo.roleCode ?? '';
+
+            const [tfList, rmList] = await Promise.all([
+                getListTf(resolvedUserAd, resolvedBrn, resolvedRole),
+                getListRm(resolvedUserAd, resolvedBrn, resolvedRole),
+            ]);
+
+            return {
+                userInfo,
+                tfList: Array.isArray(tfList) ? tfList : [],
+                rmList: Array.isArray(rmList) ? rmList : [],
+            };
+        };
+
         try {
-            const [owgtMast, appMast, cateMainList] = await Promise.all([
+            const [owgtMast, appMast, cateMainList, officerOptions] = await Promise.all([
                 getOwgtMast(bpmId, userAd),
                 getAppMast(bpmId, userAd),
                 getCateMainList(bpmId, userAd),
+                loadOfficerOptions(),
             ]);
 
             if (isStale()) return;
@@ -162,6 +190,9 @@ export const useOverviewStore = create((set, get) => ({
             set((state) => ({
                 owgtMast: owgtMast ?? {},
                 appMast: appMast ?? state.appMast,
+                userInfo: officerOptions.userInfo,
+                tfList: officerOptions.tfList,
+                rmList: officerOptions.rmList,
                 customerRows: resolvedAttachments?.customerRows ?? state.customerRows,
                 bpmRows: resolvedAttachments?.bpmRows ?? state.bpmRows,
                 eeRows: resolvedAttachments?.eeRows ?? state.eeRows,

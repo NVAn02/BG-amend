@@ -1,12 +1,24 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useOverviewStore } from './overview.store.js';
-import { getOwgtMast, updateOwgtMast } from '../services/overview.service.js';
+import {
+    getListRm,
+    getListTf,
+    getOwgtMast,
+    getUser,
+    updateOwgtMast,
+} from '../services/overview.service.js';
 
-vi.mock('../services/overview.service.js', async (importOriginal) => ({
-    ...await importOriginal(),
-    getOwgtMast: vi.fn(),
-    updateOwgtMast: vi.fn().mockResolvedValue({ success: true }),
-}));
+vi.mock('../services/overview.service.js', async (importOriginal) => {
+    const actual = await importOriginal();
+    return {
+        ...actual,
+        getOwgtMast: vi.fn(),
+        getUser: vi.fn((...args) => actual.getUser(...args)),
+        getListTf: vi.fn((...args) => actual.getListTf(...args)),
+        getListRm: vi.fn((...args) => actual.getListRm(...args)),
+        updateOwgtMast: vi.fn().mockResolvedValue({ success: true }),
+    };
+});
 
 describe('overview owgtMast state', () => {
     beforeEach(() => {
@@ -89,5 +101,20 @@ describe('overview owgtMast state', () => {
 
         const afterRefresh = useOverviewStore.getState().customerRows.find((r) => r.cateCd === 'BGF37');
         expect(afterRefresh.cateFiles[0].ocrStat).toBe('WAITING_CONFIRM');
+    });
+
+    it('loads userInfo via getUser then fetches tfList and rmList using user info', async () => {
+        getOwgtMast.mockResolvedValue({ appId: 'APP-1' });
+        getUser.mockResolvedValueOnce({ userAd: 'USER01', brn: '681', role: 'LC_BR_TF_MK' });
+        getListTf.mockResolvedValueOnce([{ name: 'TF 1', value: 'TF01' }]);
+        getListRm.mockResolvedValueOnce([{ name: 'RM 1', value: 'RM01' }]);
+
+        await useOverviewStore.getState().fetchDetail({ bpmId: 'BPM-1', userAd: 'USER01' });
+
+        expect(getUser).toHaveBeenCalledWith('USER01');
+        expect(getListTf).toHaveBeenCalledWith('USER01', '681', 'LC_BR_TF_MK');
+        expect(getListRm).toHaveBeenCalledWith('USER01', '681', 'LC_BR_TF_MK');
+        expect(useOverviewStore.getState().tfList).toEqual([{ name: 'TF 1', value: 'TF01' }]);
+        expect(useOverviewStore.getState().rmList).toEqual([{ name: 'RM 1', value: 'RM01' }]);
     });
 });

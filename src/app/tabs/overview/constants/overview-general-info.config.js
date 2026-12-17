@@ -1,8 +1,13 @@
+const isBpmChannel = (appMast) =>
+    String(appMast?.chanId ?? '').trim().toUpperCase().replace(/-/g, '_') === 'A497_BPM';
+
 /**
  * Danh mục lựa chọn cho trường Loại đề nghị.
  */
 export const OVERVIEW_REQUEST_TYPE_OPTIONS = Object.freeze([
     { value: 'PHBG', label: 'Phát hành' },
+    // TODO: Cập nhật mã value thật theo API danh mục nếu khác 'TV'
+    { value: 'TV', label: 'Tư vấn' },
 ]);
 
 /**
@@ -66,7 +71,7 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
         objectValue: true,
         label: 'Loại đề nghị',
         type: 'select',
-        editable: true,
+        editable: false,
         options: OVERVIEW_REQUEST_TYPE_OPTIONS,
     },
     {
@@ -74,7 +79,12 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
         label: 'Phương thức bảo lãnh',
         type: 'text',
         editable: false,
-        spacerAfter: true,
+    },
+    {
+        key: 'tfRouteFlagNm',
+        label: 'Phân luồng xử lý TTTM',
+        type: 'text',
+        editable: false,
     },
     {
         key: 'efastId',
@@ -87,6 +97,8 @@ export const GENERAL_INFO_FIELDS = Object.freeze([
         label: 'Số giao dịch EC',
         type: 'text',
         editable: false,
+        searchable: true,
+        searchEnabled: isBpmChannel,
     },
     {
         key: 'egpId',

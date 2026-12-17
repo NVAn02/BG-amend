@@ -1282,7 +1282,7 @@ export const MOCK_OWGT_MAST = {
     "userId": null,
     "tfBrUserNm": null,
     "cifContactName": null,
-    "tfRouteFlagNm": null,
+    "tfRouteFlagNm": "Hội sở", // TODO: Giá trị mock tạm cho trường "Phân luồng xử lý TTTM" (API trả về hiện đang null)
     "tfRouteFlag": {
         "name": null,
         "value": null
@@ -1290,8 +1290,168 @@ export const MOCK_OWGT_MAST = {
     "trxTypeNm": "Phát hành bảo lãnh",
     "reqTypeNm": "Phát hành",
     "lmtTypeNm": "Hạn mức",
-    "isDebt10d": false
+    "isDebt10d": false,
+
+    // TODO: Các trường bổ sung theo giao diện "Thông tin chính" — chưa có trong response getOwgtMast thật, cập nhật lại key/giá trị sau.
+    "relatedBgNo": null, // Số BG liên quan
+    "originalBgNo": null, // Số BG gốc
 };
+
+// TODO: Mock danh sách thông tin EC cho popup tìm kiếm EC — cập nhật theo response API thật khi tích hợp.
+export const MOCK_EC_INFO_LIST = [
+    {
+        originalId: 'EC2026120001',
+        transTypeName: 'Phát hành bảo lãnh dự thầu',
+        gtInfClueName: 'CONG TY CO PHAN VIET HOA 123',
+        bidGtValueUnit: 'VND',
+        bidGtValue: 1500000000,
+        gtNo: 'EGP2026001001',
+        status: 'Đã phê duyệt',
+        createdDate: '15/12/2026 09:15:00',
+        branchCode: '681',
+    },
+    {
+        originalId: 'EC2026120002',
+        transTypeName: 'Sửa đổi bảo lãnh thực hiện hợp đồng',
+        gtInfClueName: 'CONG TY CO PHAN VIET HOA 123',
+        bidGtValueUnit: 'VND',
+        bidGtValue: 2350000000,
+        gtNo: 'EGP2026001002',
+        status: 'Chờ xử lý',
+        createdDate: '14/12/2026 14:30:12',
+        branchCode: '681',
+    },
+    {
+        originalId: 'EC2026120003',
+        transTypeName: 'Phát hành bảo lãnh tạm ứng',
+        gtInfClueName: 'CONG TY TNHH XAY DUNG MINH ANH',
+        bidGtValueUnit: 'VND',
+        bidGtValue: 850000000,
+        gtNo: 'EGP2026001003',
+        status: 'Đã phê duyệt',
+        createdDate: '13/12/2026 11:05:45',
+        branchCode: '681',
+    },
+    {
+        originalId: 'EC2026120004',
+        transTypeName: 'Phát hành bảo lãnh bảo hành',
+        gtInfClueName: 'CONG TY CO PHAN VIET HOA 123',
+        bidGtValueUnit: 'USD',
+        bidGtValue: 120000,
+        gtNo: 'EGP2026001004',
+        status: 'Đang xử lý',
+        createdDate: '12/12/2026 16:40:00',
+        branchCode: '101',
+    },
+    {
+        originalId: 'EC2026120005',
+        transTypeName: 'Sửa đổi bảo lãnh dự thầu',
+        gtInfClueName: 'CONG TY CO PHAN HA TANG DONG NAM',
+        bidGtValueUnit: 'VND',
+        bidGtValue: 4100000000,
+        gtNo: 'EGP2026001005',
+        status: 'Đã phê duyệt',
+        createdDate: '11/12/2026 08:22:18',
+        branchCode: '681',
+    },
+    {
+        originalId: 'EC2026120006',
+        transTypeName: 'Phát hành bảo lãnh thanh toán',
+        gtInfClueName: 'CONG TY CO PHAN VIET HOA 123',
+        bidGtValueUnit: 'VND',
+        bidGtValue: 920000000,
+        gtNo: 'EGP2026001006',
+        status: 'Chờ xác nhận',
+        createdDate: '10/12/2026 15:10:05',
+        branchCode: '681',
+    },
+    {
+        originalId: 'EC2026120007',
+        transTypeName: 'Phát hành bảo lãnh thực hiện hợp đồng',
+        gtInfClueName: 'CONG TY TNHH THUONG MAI THAI BINH',
+        bidGtValueUnit: 'EUR',
+        bidGtValue: 75000,
+        gtNo: 'EGP2026001007',
+        status: 'Đã phê duyệt',
+        createdDate: '09/12/2026 10:50:30',
+        branchCode: '202',
+    },
+    {
+        originalId: 'EC2026120008',
+        transTypeName: 'Sửa đổi bảo lãnh tạm ứng',
+        gtInfClueName: 'CONG TY CO PHAN VIET HOA 123',
+        bidGtValueUnit: 'VND',
+        bidGtValue: 1800000000,
+        gtNo: 'EGP2026001008',
+        status: 'Đang xử lý',
+        createdDate: '08/12/2026 13:18:44',
+        branchCode: '681',
+    },
+    {
+        originalId: 'EC2026120009',
+        transTypeName: 'Phát hành bảo lãnh dự thầu',
+        gtInfClueName: 'CONG TY CO PHAN DIEN LUC MIEN TRUNG',
+        bidGtValueUnit: 'VND',
+        bidGtValue: 3200000000,
+        gtNo: 'EGP2026001009',
+        status: 'Đã phê duyệt',
+        createdDate: '07/12/2026 09:00:00',
+        branchCode: '681',
+    },
+    {
+        originalId: 'EC2026120010',
+        transTypeName: 'Sửa đổi bảo lãnh bảo hành',
+        gtInfClueName: 'CONG TY CO PHAN VIET HOA 123',
+        bidGtValueUnit: 'VND',
+        bidGtValue: 640000000,
+        gtNo: 'EGP2026001010',
+        status: 'Từ chối',
+        createdDate: '06/12/2026 17:05:19',
+        branchCode: '681',
+    },
+    {
+        originalId: 'EC2026120011',
+        transTypeName: 'Phát hành bảo lãnh thực hiện hợp đồng',
+        gtInfClueName: 'CONG TY TNHH CONG NGHE VIET NAM',
+        bidGtValueUnit: 'USD',
+        bidGtValue: 50000,
+        gtNo: 'EGP2026001011',
+        status: 'Đã phê duyệt',
+        createdDate: '05/12/2026 10:12:00',
+        branchCode: '101',
+    },
+    {
+        originalId: 'EC2026120012',
+        transTypeName: 'Phát hành bảo lãnh dự thầu',
+        gtInfClueName: 'CONG TY CO PHAN VIET HOA 123',
+        bidGtValueUnit: 'VND',
+        bidGtValue: 1120000000,
+        gtNo: 'EGP2026001012',
+        status: 'Đã phê duyệt',
+        createdDate: '04/12/2026 11:45:00',
+        branchCode: '681',
+    },
+];
+
+// TODO: Cập nhật cấu trúc mock getUser, getListTf, getListRm theo response API thật.
+export const MOCK_USER = {
+    userAd: 'HPT-TUTDA',
+    brn: '681',
+    role: 'LC_BR_TF_MK',
+    fullName: 'Trần Duy Anh Tú',
+};
+
+export const MOCK_TF_LIST = [
+    { name: 'Trần Duy Anh Tú', value: 'HPT-TUTDA' },
+    { name: 'Nguyễn Quốc Anh', value: 'HPT-ANHNQ' },
+    { name: 'Trần Thùy Linh', value: 'HPT-LINHTT' },
+];
+
+export const MOCK_RM_LIST = [
+    { name: 'Trần Duy Anh Tú', value: 'HPT-TUTDA' },
+    { name: 'Nguyễn Văn Minh', value: 'HPT-MINHNV' },
+    { name: 'Phạm Thu Hương', value: 'HPT-HUONGPT' },
+];
 
 // ==================== MOCK SERVICE HANDLERS ====================
 
@@ -1436,3 +1596,22 @@ export const mockAdvanceOverviewOcrStatus = ({ appId, cateId, cateCd, categoryKe
         status: lastStatus,
     };
 };
+
+export const mockSearchEcList = (_cifNo, _brnId, page = 1, size = 5) => {
+    const safeSize = Math.max(1, Number(size) || 5);
+    const safePage = Math.max(1, Number(page) || 1);
+    const start = (safePage - 1) * safeSize;
+
+    return {
+        listECInfo: MOCK_EC_INFO_LIST.slice(start, start + safeSize).map((item) => ({ ...item })),
+        total: MOCK_EC_INFO_LIST.length,
+    };
+};
+
+export const mockGetUser = (_userAd) => ({ ...MOCK_USER });
+
+export const mockGetListTf = (_userAd, _brn, _role) =>
+    MOCK_TF_LIST.map((item) => ({ ...item }));
+
+export const mockGetListRm = (_userAd, _brn, _role) =>
+    MOCK_RM_LIST.map((item) => ({ ...item }));
